@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Админ-панель — Управление сайтом | Umbrella Archives</title>
+    <meta name="description" content="Административная панель управления сайтом Umbrella Archives.">
+    <meta name="robots" content="noindex, nofollow">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-page { max-width: 900px; margin: 0 auto; padding: 1rem; }
+        .admin-header {
+            text-align: center; padding: 1rem;
+            background: linear-gradient(135deg, #1a0505, #0a0202);
+            border-radius: 30px; margin-bottom: 1rem; border: 1px solid #ffaa33;
+        }
+        .admin-header h1 {
+            font-family: 'Special Elite', cursive; color: #ffaa33; font-size: 1.4rem;
+        }
+        .admin-header p { color: #8b5a3a; font-size: 0.7rem; }
+        .admin-card {
+            background: rgba(0,0,0,0.5); border: 1px solid #5a1a1a;
+            border-radius: 16px; padding: 1rem; margin-bottom: 1rem;
+        }
+        .admin-card h2 {
+            font-family: 'Special Elite', cursive; color: #cc3333;
+            font-size: 1rem; margin-bottom: 0.8rem;
+            border-bottom: 1px solid #3a0a0a; padding-bottom: 0.3rem;
+        }
+        .admin-table { width: 100%; border-collapse: collapse; font-size: 0.7rem; }
+        .admin-table th { color: #cc6666; text-align: left; padding: 0.4rem; border-bottom: 1px solid #3a0a0a; }
+        .admin-table td { color: #ccaa77; padding: 0.4rem; border-bottom: 1px solid #2a0a0a; }
+        .admin-btn {
+            background: #8b0000; border: none; padding: 0.3rem 0.6rem;
+            border-radius: 12px; color: white; cursor: pointer; font-size: 0.6rem; transition: 0.2s;
+        }
+        .admin-btn:hover { background: #cc0000; }
+        .admin-btn.green { background: #2a5a2a; }
+        .admin-btn.green:hover { background: #3a7a3a; }
+        .admin-stat {
+            display: inline-block; background: rgba(0,0,0,0.3);
+            padding: 0.3rem 0.6rem; border-radius: 10px;
+            margin: 0.2rem; font-size: 0.7rem; color: #ccaa77;
+        }
+        .admin-stat span { color: #ffaa33; font-weight: bold; }
+        @media (max-width: 480px) {
+            .admin-table { font-size: 0.6rem; }
+            .admin-btn { font-size: 0.55rem; padding: 0.2rem 0.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container header-flex">
+        <div class="logo">
+            <span class="logo-text">UMBRELLA ARCHIVES</span>
+            <p>Resident Evil · Horror Never Dies</p>
+        </div>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Меню">☰</button>
+        <nav class="header-buttons" aria-label="Главное меню">
+            <a href="index.html" class="shop-link-btn"><i class="fas fa-home"></i> Главная</a>
+            <span id="authContainer"></span>
+        </nav>
+    </div>
+</header>
+
+<main>
+<div class="container admin-page">
+    <section class="admin-header">
+        <h1><i class="fas fa-crown"></i> АДМИН-ПАНЕЛЬ</h1>
+        <p>Управление сайтом Umbrella Archives</p>
+    </section>
+    
+    <section class="admin-card" aria-labelledby="stats-heading">
+        <h2 id="stats-heading"><i class="fas fa-chart-bar"></i> Статистика сайта</h2>
+        <div id="adminStats">
+            <div class="admin-stat">👥 Пользователей: <span id="statUsers">0</span></div>
+            <div class="admin-stat">💬 Сообщений в чате: <span id="statChat">0</span></div>
+            <div class="admin-stat">⭐ Отзывов на главной: <span id="statGameReviews">0</span></div>
+            <div class="admin-stat">🛒 Отзывов в магазине: <span id="statShopReviews">0</span></div>
+            <div class="admin-stat">🧬 Вирусов создано: <span id="statViruses">0</span></div>
+        </div>
+    </section>
+    
+    <section class="admin-card" aria-labelledby="users-heading">
+        <h2 id="users-heading"><i class="fas fa-users"></i> Пользователи (<span id="userCount">0</span>)</h2>
+        <div style="max-height:300px;overflow-y:auto;">
+            <table class="admin-table" aria-label="Список пользователей">
+                <thead>
+                    <tr>
+                        <th>Логин</th>
+                        <th>Ник</th>
+                        <th>Уровень</th>
+                        <th>Опыт</th>
+                        <th>Админ</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody"></tbody>
+            </table>
+        </div>
+    </section>
+    
+    <section class="admin-card" aria-labelledby="reviews-heading">
+        <h2 id="reviews-heading"><i class="fas fa-star"></i> Последние отзывы</h2>
+        <div id="adminReviewsList" style="max-height:300px;overflow-y:auto;"></div>
+    </section>
+    
+    <section class="admin-card" style="border-color:#8b0000;" aria-labelledby="danger-heading">
+        <h2 id="danger-heading"><i class="fas fa-skull"></i> Опасная зона</h2>
+        <p style="color:#8b5a3a;font-size:0.7rem;margin-bottom:0.5rem;">Эти действия нельзя отменить.</p>
+        <button class="admin-btn" id="clearChatBtn">🗑 Очистить чат</button>
+        <button class="admin-btn" id="clearReviewsBtn">🗑 Очистить все отзывы</button>
+        <button class="admin-btn" id="resetSiteBtn" style="margin-top:0.5rem;">⚠ Сбросить ВСЕ данные</button>
+    </section>
+</div>
+</main>
+
+<footer><p>Umbrella Corporation | Админ-панель</p></footer>
+
+<script src="auth.js" defer></script>
+<script>
+(function initAdmin() {
+    if (typeof currentUser === 'undefined') {
+        setTimeout(initAdmin, 100);
+        return;
+    }
+    
+    if (!currentUser || !currentUser.isAdmin) {
+        window.location.href = 'index.html';
+        return;
+    }
+    
+    function loadAdminPanel() {
+        var allUsers = JSON.parse(localStorage.getItem('umbrellaUsers')) || {};
+        var userCount = Object.keys(allUsers).length;
+        
+        document.getElementById('statUsers').textContent = userCount;
+        document.getElementById('statChat').textContent = (JSON.parse(localStorage.getItem('umbrellaChat')) || []).length;
+        document.getElementById('statGameReviews').textContent = (JSON.parse(localStorage.getItem('umbrellaGameReviews')) || []).length;
+        document.getElementById('statShopReviews').textContent = (JSON.parse(localStorage.getItem('umbrellaShopReviews')) || []).length;
+        document.getElementById('statViruses').textContent = localStorage.getItem('virusCount') || 0;
+        document.getElementById('userCount').textContent = userCount;
+        
+        var tbody = document.getElementById('usersTableBody');
+        while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+        
+        Object.entries(allUsers).forEach(function(entry) {
+            var login = entry[0];
+            var data = entry[1];
+            
+            var tr = document.createElement('tr');
+            
+            var tdLogin = document.createElement('td');
+            tdLogin.textContent = login;
+            tr.appendChild(tdLogin);
+            
+            var tdNick = document.createElement('td');
+            tdNick.textContent = data.nickname || '—';
+            tr.appendChild(tdNick);
+            
+            var tdLevel = document.createElement('td');
+            tdLevel.textContent = data.levelName || 'Выживший';
+            tr.appendChild(tdLevel);
+            
+            var tdExp = document.createElement('td');
+            tdExp.textContent = data.exp || 0;
+            tr.appendChild(tdExp);
+            
+            var tdAdmin = document.createElement('td');
+            tdAdmin.textContent = data.isAdmin ? '✅' : '❌';
+            tr.appendChild(tdAdmin);
+            
+            var tdActions = document.createElement('td');
+            
+            if (!data.isAdmin) {
+                var adminBtn = document.createElement('button');
+                adminBtn.className = 'admin-btn green';
+                adminBtn.textContent = 'Сделать админом';
+                adminBtn.addEventListener('click', function() {
+                    toggleAdmin(login);
+                });
+                tdActions.appendChild(adminBtn);
+                tdActions.appendChild(document.createTextNode(' '));
+            }
+            
+            var delBtn = document.createElement('button');
+            delBtn.className = 'admin-btn';
+            delBtn.textContent = 'Удалить';
+            delBtn.addEventListener('click', function() {
+                deleteUser(login);
+            });
+            tdActions.appendChild(delBtn);
+            
+            tr.appendChild(tdActions);
+            tbody.appendChild(tr);
+        });
+        
+        var gameReviews = JSON.parse(localStorage.getItem('umbrellaGameReviews')) || [];
+        var shopReviews = JSON.parse(localStorage.getItem('umbrellaShopReviews')) || [];
+        var allReviews = [];
+        
+        gameReviews.forEach(function(r) {
+            allReviews.push({
+                type: '🎮 Игра',
+                nickname: r.nickname,
+                text: r.text,
+                timestamp: r.timestamp || 0,
+                source: 'game',
+                originalIndex: gameReviews.indexOf(r)
+            });
+        });
+        
+        shopReviews.forEach(function(r) {
+            allReviews.push({
+                type: '🛒 ' + (r.product || 'Товар'),
+                nickname: r.nickname,
+                text: r.text,
+                timestamp: r.timestamp || 0,
+                source: 'shop',
+                originalIndex: shopReviews.indexOf(r)
+            });
+        });
+        
+        allReviews.sort(function(a, b) { return (b.timestamp || 0) - (a.timestamp || 0); });
+        allReviews = allReviews.slice(0, 20);
+        
+        var reviewsList = document.getElementById('adminReviewsList');
+        while (reviewsList.firstChild) reviewsList.removeChild(reviewsList.firstChild);
+        
+        if (allReviews.length === 0) {
+            var p = document.createElement('p');
+            p.style.cssText = 'color:#5a3a3a;font-size:0.7rem;padding:1rem;';
+            p.textContent = 'Отзывов нет';
+            reviewsList.appendChild(p);
+        } else {
+            allReviews.forEach(function(r) {
+                var div = document.createElement('div');
+                div.style.cssText = 'background:rgba(0,0,0,0.3);padding:0.5rem;border-radius:8px;margin-bottom:0.3rem;font-size:0.65rem;';
+                
+                var typeSpan = document.createElement('span');
+                typeSpan.style.cssText = 'color:#8b5a3a;';
+                typeSpan.textContent = r.type + ' ';
+                div.appendChild(typeSpan);
+                
+                var nickSpan = document.createElement('span');
+                nickSpan.style.cssText = 'color:#cc6666;';
+                nickSpan.textContent = (r.nickname || 'Аноним') + ': ';
+                div.appendChild(nickSpan);
+                
+                var textSpan = document.createElement('span');
+                textSpan.style.cssText = 'color:#ccaa77;';
+                textSpan.textContent = (r.text || '').substring(0, 60);
+                div.appendChild(textSpan);
+                
+                var delBtn = document.createElement('button');
+                delBtn.className = 'admin-btn';
+                delBtn.style.cssText = 'float:right;font-size:0.5rem;padding:0.1rem 0.3rem;';
+                delBtn.textContent = '✕';
+                delBtn.setAttribute('aria-label', 'Удалить отзыв');
+                delBtn.addEventListener('click', function() {
+                    deleteReviewBySource(r.source, r.originalIndex);
+                });
+                div.appendChild(delBtn);
+                
+                reviewsList.appendChild(div);
+            });
+        }
+    }
+    
+    function toggleAdmin(login) {
+        var allUsers = JSON.parse(localStorage.getItem('umbrellaUsers')) || {};
+        if (allUsers[login]) {
+            allUsers[login].isAdmin = true;
+            localStorage.setItem('umbrellaUsers', JSON.stringify(allUsers));
+            alert('Пользователь ' + login + ' теперь админ!');
+            loadAdminPanel();
+        }
+    }
+    
+    function deleteUser(login) {
+        if (confirm('Удалить пользователя ' + login + '?')) {
+            if (confirm('Точно? Данные будут потеряны.')) {
+                var allUsers = JSON.parse(localStorage.getItem('umbrellaUsers')) || {};
+                delete allUsers[login];
+                localStorage.setItem('umbrellaUsers', JSON.stringify(allUsers));
+                loadAdminPanel();
+            }
+        }
+    }
+    
+    function clearChat() {
+        if (confirm('Очистить весь чат?')) {
+            localStorage.setItem('umbrellaChat', '[]');
+            loadAdminPanel();
+        }
+    }
+    
+    function clearAllReviews() {
+        if (confirm('Удалить ВСЕ отзывы?')) {
+            localStorage.setItem('umbrellaGameReviews', '[]');
+            localStorage.setItem('umbrellaShopReviews', '[]');
+            loadAdminPanel();
+        }
+    }
+    
+    function resetSite() {
+        if (confirm('ПОЛНЫЙ СБРОС ВСЕХ ДАННЫХ? Это удалит пользователей, отзывы, чат, всё.')) {
+            if (confirm('Точно? Последнее предупреждение.')) {
+                localStorage.clear();
+                alert('Сайт сброшен. Сейчас произойдёт выход.');
+                window.location.href = 'index.html';
+            }
+        }
+    }
+    
+    function deleteReviewBySource(source, originalIndex) {
+        if (source === 'game') {
+            var reviews = JSON.parse(localStorage.getItem('umbrellaGameReviews')) || [];
+            if (originalIndex >= 0 && originalIndex < reviews.length) {
+                reviews.splice(originalIndex, 1);
+                localStorage.setItem('umbrellaGameReviews', JSON.stringify(reviews));
+            }
+        } else {
+            var reviews = JSON.parse(localStorage.getItem('umbrellaShopReviews')) || [];
+            if (originalIndex >= 0 && originalIndex < reviews.length) {
+                reviews.splice(originalIndex, 1);
+                localStorage.setItem('umbrellaShopReviews', JSON.stringify(reviews));
+            }
+        }
+        loadAdminPanel();
+    }
+    
+    document.getElementById('clearChatBtn').addEventListener('click', clearChat);
+    document.getElementById('clearReviewsBtn').addEventListener('click', clearAllReviews);
+    document.getElementById('resetSiteBtn').addEventListener('click', resetSite);
+    
+    loadAdminPanel();
+})();
+</script>
+<!-- Мобильное меню -->
+<div class="mobile-menu-overlay" id="mobileOverlay"></div>
+<div class="mobile-menu" id="mobileMenu">
+    <button class="close-btn" id="closeMobileMenu">&times;</button>
+    <a href="index.html">🏠 Главная</a>
+    <a href="shop.html">🛒 Магазин</a>
+    <a href="chat.html">💬 Чат</a>
+    <a href="library.html">🧪 Вирусы</a>
+    <a href="locations.html">📍 Локации</a>
+    <a href="virus-creator.html">🧬 Конструктор</a>
+    <a href="zombie-shooter.html">🎯 Тир</a>
+    <a href="guide.html">🧭 Гайд</a>
+    <div class="mobile-auth-container" id="mobileAuthContainer">
+        <a href="login.html">👤 Войти</a>
+    </div>
+</div>
+<script>
+(function() {
+    var hamburgerBtn = document.getElementById('hamburgerBtn');
+    var mobileMenu = document.getElementById('mobileMenu');
+    var mobileOverlay = document.getElementById('mobileOverlay');
+    var closeBtn = document.getElementById('closeMobileMenu');
+    
+    function openMenu() {
+        mobileMenu.classList.add('active');
+        mobileOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeMenu() {
+        mobileMenu.classList.remove('active');
+        mobileOverlay.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', openMenu);
+    if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+    if (mobileOverlay) mobileOverlay.addEventListener('click', closeMenu);
+})();
+</script>
+</body>
+</html>

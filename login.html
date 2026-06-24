@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Вход и регистрация — Umbrella Archives | Личный кабинет Resident Evil</title>
+    <meta name="description" content="Войдите или зарегистрируйтесь в Umbrella Archives — фан-архиве Resident Evil. Получите доступ к чату, отзывам, магазину и личному кабинету.">
+    <meta name="keywords" content="вход Umbrella Archives, регистрация Resident Evil, личный кабинет RE, аккаунт Umbrella">
+    <meta name="robots" content="noindex, follow">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .login-page {
+            min-height: 80vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+        .login-box {
+            background: linear-gradient(135deg, #0a0404, #050101);
+            border: 2px solid #8b0000;
+            border-radius: 24px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 0 30px rgba(139,0,0,0.3);
+        }
+        .login-box h1 {
+            font-family: 'Special Elite', cursive;
+            color: #8b0000;
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 0.3rem;
+        }
+        .login-box .subtitle {
+            text-align: center;
+            color: #8b5a3a;
+            font-size: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+        .login-tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 1.5rem;
+            border-radius: 30px;
+            overflow: hidden;
+            border: 1px solid #5a1a1a;
+        }
+        .login-tab {
+            flex: 1;
+            background: rgba(0,0,0,0.5);
+            border: none;
+            padding: 0.5rem;
+            color: #ccaa77;
+            cursor: pointer;
+            font-family: 'Special Elite', cursive;
+            font-size: 0.8rem;
+            transition: 0.2s;
+        }
+        .login-tab.active {
+            background: #8b0000;
+            color: white;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            color: #cc6666;
+            font-size: 0.7rem;
+            margin-bottom: 0.3rem;
+        }
+        .form-group input {
+            width: 100%;
+            background: #1a0505;
+            border: 1px solid #5a1a1a;
+            border-radius: 12px;
+            padding: 0.6rem 0.8rem;
+            color: #e5d9c6;
+            font-size: 0.85rem;
+            font-family: 'Inter', sans-serif;
+            transition: 0.2s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #ff0000;
+            box-shadow: 0 0 8px rgba(255,0,0,0.3);
+        }
+        .login-method {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .method-btn {
+            flex: 1;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid #3a0a0a;
+            padding: 0.3rem;
+            border-radius: 20px;
+            color: #8b5a3a;
+            cursor: pointer;
+            font-size: 0.65rem;
+            transition: 0.2s;
+            text-align: center;
+        }
+        .method-btn.active {
+            background: #8b0000;
+            color: white;
+            border-color: #ff6666;
+        }
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #8b0000, #cc0000);
+            border: none;
+            padding: 0.7rem;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            transition: 0.2s;
+        }
+        .submit-btn:hover {
+            filter: brightness(1.1);
+            box-shadow: 0 0 12px rgba(255,0,0,0.4);
+        }
+        .error-msg {
+            background: #2a0505;
+            border: 1px solid #ff3333;
+            border-radius: 12px;
+            padding: 0.5rem;
+            color: #ff6666;
+            font-size: 0.7rem;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            display: none;
+        }
+        .error-msg.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        .success-msg {
+            background: #052a05;
+            border: 1px solid #33ff33;
+            border-radius: 12px;
+            padding: 0.5rem;
+            color: #66ff66;
+            font-size: 0.7rem;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            display: none;
+        }
+        .success-msg.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        .privacy-link {
+            text-align: center;
+            margin-top: 1rem;
+        }
+        .privacy-link a {
+            color: #5a3a3a;
+            font-size: 0.6rem;
+            text-decoration: underline;
+        }
+        .hidden {
+            display: none !important;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 500px) {
+            .login-box { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container header-flex">
+        <div class="logo">
+            <span class="logo-text">UMBRELLA ARCHIVES</span>
+            <p>Resident Evil · Horror Never Dies</p>
+        </div>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Меню">☰</button>
+        <nav class="header-buttons" aria-label="Главное меню">
+            <a href="index.html" class="shop-link-btn"><i class="fas fa-home"></i> Главная</a>
+            <a href="shop.html" class="shop-link-btn"><i class="fas fa-store"></i> Магазин</a>
+            <span id="authContainer"></span>
+        </nav>
+    </div>
+</header>
+
+<main>
+<div class="login-page">
+    <section class="login-box" aria-labelledby="login-heading">
+        <h1 id="login-heading"><i class="fas fa-biohazard"></i> UMBRELLA ID</h1>
+        <p class="subtitle">Доступ к секретным архивам</p>
+        
+        <nav class="login-tabs" aria-label="Форма входа или регистрации">
+            <button class="login-tab active" id="tabLogin">ВХОД</button>
+            <button class="login-tab" id="tabRegister">РЕГИСТРАЦИЯ</button>
+        </nav>
+        
+        <div class="error-msg" id="errorMsg" role="alert"></div>
+        <div class="success-msg" id="successMsg" role="status"></div>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="loginInput">Email или телефон</label>
+                <input type="text" id="loginInput" placeholder="your@email.com" required autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">Пароль</label>
+                <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="submit-btn"><i class="fas fa-key"></i> ВОЙТИ</button>
+        </form>
+        
+        <form id="registerForm" class="hidden">
+            <div class="form-group">
+                <label for="regLoginInput">Email или телефон</label>
+                <input type="text" id="regLoginInput" placeholder="your@email.com" required autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label for="regNickname">Никнейм</label>
+                <input type="text" id="regNickname" placeholder="Ваше имя" required maxlength="30" minlength="2">
+            </div>
+            <div class="form-group">
+                <label for="regPassword">Пароль</label>
+                <input type="password" id="regPassword" placeholder="Минимум 4 символа" required minlength="4" autocomplete="new-password">
+            </div>
+            <div class="form-group">
+                <label for="regPasswordConfirm">Повторите пароль</label>
+                <input type="password" id="regPasswordConfirm" placeholder="••••••••" required minlength="4" autocomplete="new-password">
+            </div>
+            <button type="submit" class="submit-btn"><i class="fas fa-user-plus"></i> ЗАРЕГИСТРИРОВАТЬСЯ</button>
+        </form>
+        
+        <div class="privacy-link">
+            <a href="privacy.html">Политика обработки персональных данных</a>
+        </div>
+    </section>
+</div>
+</main>
+
+<footer><p>Resident Evil Fan Archive | Umbrella Corporation</p></footer>
+
+<script src="auth.js" defer></script>
+<script>
+(function initLogin() {
+    if (typeof currentUser === 'undefined') {
+        setTimeout(initLogin, 100);
+        return;
+    }
+    
+    if (currentUser) {
+        window.location.href = 'index.html';
+        return;
+    }
+    
+    var tabLogin = document.getElementById('tabLogin');
+    var tabRegister = document.getElementById('tabRegister');
+    var loginForm = document.getElementById('loginForm');
+    var registerForm = document.getElementById('registerForm');
+    var errorMsg = document.getElementById('errorMsg');
+    var successMsg = document.getElementById('successMsg');
+    
+    function showError(text) {
+        if (errorMsg) {
+            errorMsg.textContent = text;
+            errorMsg.classList.add('show');
+        }
+        if (successMsg) successMsg.classList.remove('show');
+        setTimeout(function() { if (errorMsg) errorMsg.classList.remove('show'); }, 4000);
+    }
+    
+    function showSuccess(text) {
+        if (successMsg) {
+            successMsg.textContent = text;
+            successMsg.classList.add('show');
+        }
+        if (errorMsg) errorMsg.classList.remove('show');
+        setTimeout(function() { if (successMsg) successMsg.classList.remove('show'); }, 4000);
+    }
+    
+    tabLogin.addEventListener('click', function() {
+        tabLogin.classList.add('active');
+        tabRegister.classList.remove('active');
+        loginForm.classList.remove('hidden');
+        registerForm.classList.add('hidden');
+        if (errorMsg) errorMsg.classList.remove('show');
+        if (successMsg) successMsg.classList.remove('show');
+    });
+    
+    tabRegister.addEventListener('click', function() {
+        tabRegister.classList.add('active');
+        tabLogin.classList.remove('active');
+        registerForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+        if (errorMsg) errorMsg.classList.remove('show');
+        if (successMsg) successMsg.classList.remove('show');
+    });
+    
+    // ВХОД
+    loginForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var login = document.getElementById('loginInput').value.trim();
+        var password = document.getElementById('loginPassword').value;
+        
+        if (!login || !password) {
+            showError('Заполните все поля');
+            return;
+        }
+        
+        var result = loginUser(login, password);
+        if (result.ok) {
+            showSuccess('Вход выполнен! Перенаправление...');
+            setTimeout(function() { window.location.href = 'index.html'; }, 1000);
+        } else {
+            showError(result.error);
+        }
+    });
+    
+    // РЕГИСТРАЦИЯ
+    registerForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var login = document.getElementById('regLoginInput').value.trim();
+        var nickname = document.getElementById('regNickname').value.trim();
+        var password = document.getElementById('regPassword').value;
+        var confirm = document.getElementById('regPasswordConfirm').value;
+        
+        if (!login || !nickname || !password || !confirm) {
+            showError('Заполните все поля');
+            return;
+        }
+        
+        if (nickname.length < 2) {
+            showError('Никнейм минимум 2 символа');
+            return;
+        }
+        
+        if (password.length < 4) {
+            showError('Пароль минимум 4 символа');
+            return;
+        }
+        
+        if (password !== confirm) {
+            showError('Пароли не совпадают');
+            return;
+        }
+        
+        // Определяем email или телефон
+        var email = '';
+        var phone = '';
+        if (login.includes('@')) {
+            email = login;
+        } else {
+            phone = login;
+        }
+        
+        var result = registerUser(email, phone, nickname, password);
+        if (result.ok) {
+            showSuccess('Регистрация успешна! Теперь войдите.');
+            registerForm.reset();
+            tabLogin.click();
+        } else {
+            showError(result.error);
+        }
+    });
+})();
+</script>
+<!-- Мобильное меню -->
+<div class="mobile-menu-overlay" id="mobileOverlay"></div>
+<div class="mobile-menu" id="mobileMenu">
+    <button class="close-btn" id="closeMobileMenu">&times;</button>
+    <a href="index.html">🏠 Главная</a>
+    <a href="shop.html">🛒 Магазин</a>
+    <a href="chat.html">💬 Чат</a>
+    <a href="library.html">🧪 Вирусы</a>
+    <a href="locations.html">📍 Локации</a>
+    <a href="virus-creator.html">🧬 Конструктор</a>
+    <a href="zombie-shooter.html">🎯 Тир</a>
+    <a href="guide.html">🧭 Гайд</a>
+    <div class="mobile-auth-container" id="mobileAuthContainer">
+        <a href="login.html">👤 Войти</a>
+    </div>
+</div>
+<script>
+(function() {
+    var hamburgerBtn = document.getElementById('hamburgerBtn');
+    var mobileMenu = document.getElementById('mobileMenu');
+    var mobileOverlay = document.getElementById('mobileOverlay');
+    var closeBtn = document.getElementById('closeMobileMenu');
+    
+    function openMenu() {
+        mobileMenu.classList.add('active');
+        mobileOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeMenu() {
+        mobileMenu.classList.remove('active');
+        mobileOverlay.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', openMenu);
+    if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+    if (mobileOverlay) mobileOverlay.addEventListener('click', closeMenu);
+})();
+</script>
+</body>
+</html>

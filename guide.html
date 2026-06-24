@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Гайд по серии Resident Evil — С чего начать, как выбрать | Umbrella Archives</title>
+    <meta name="description" content="Полный гайд по серии Resident Evil: с чего начать новичку, как выбрать часть под себя, сравнение камеры от первого и третьего лица, советы по прохождению.">
+    <meta name="keywords" content="гайд Resident Evil, с чего начать RE, как выбрать часть, первое лицо RE, третье лицо RE, советы по прохождению">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .guide-content { max-width: 900px; margin: 0 auto; padding: 1rem; }
+        
+        .guide-header {
+            text-align: center;
+            padding: 2.5rem 1.5rem;
+            background: linear-gradient(135deg, #0a0202, #050101);
+            border-radius: 30px;
+            margin-bottom: 1.5rem;
+            border: 1px solid #8b0000;
+            position: relative;
+            overflow: hidden;
+        }
+        .guide-header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 50%, rgba(139,0,0,0.1) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        .guide-header h1 {
+            font-family: 'Special Elite', cursive;
+            color: #8b0000;
+            font-size: clamp(1.3rem, 5vw, 1.8rem);
+            position: relative;
+            text-shadow: 0 0 10px rgba(139,0,0,0.5);
+        }
+        .guide-header .subtitle-wrap {
+            position: relative;
+            display: inline-block;
+            margin-top: 0.6rem;
+        }
+        .guide-header .subtitle {
+            font-family: 'Special Elite', cursive;
+            color: #ccaa77;
+            font-size: clamp(0.7rem, 2vw, 0.85rem);
+            display: inline-block;
+        }
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background: #8b0000;
+            animation: blink 0.8s step-end infinite;
+            vertical-align: text-bottom;
+            margin-left: 2px;
+        }
+        .cursor.hidden { display: none; }
+        @keyframes blink {
+            from, to { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        
+        @media (max-width: 600px) {
+            .guide-header .subtitle { white-space: normal; }
+        }
+        
+        .guide-section {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid #5a1a1a;
+            border-radius: 20px;
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+            transition: 0.3s;
+        }
+        .guide-section:hover { border-color: #8b0000; box-shadow: 0 0 15px rgba(139,0,0,0.2); }
+        .guide-section h2 {
+            font-family: 'Special Elite', cursive; color: #cc3333;
+            font-size: 1.1rem; margin-bottom: 0.8rem;
+            border-left: 4px solid #ff0000; padding-left: 0.8rem;
+        }
+        .guide-section p { color: #ccaa99; font-size: 0.8rem; line-height: 1.6; margin-bottom: 0.6rem; }
+        .guide-section ul { padding-left: 1.5rem; margin-bottom: 0.5rem; }
+        .guide-section li { color: #ccaa77; font-size: 0.75rem; line-height: 1.6; margin-bottom: 0.3rem; }
+        .guide-section strong { color: #ff6666; }
+        .comparison-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.7rem; }
+        .comparison-table th { background: #1a0505; color: #cc6666; padding: 0.5rem; border: 1px solid #3a0a0a; text-align: left; }
+        .comparison-table td { padding: 0.5rem; border: 1px solid #3a0a0a; color: #ccaa77; }
+        .comparison-table tr:hover td { background: rgba(139,0,0,0.1); }
+        .guide-note { background: #1a0505; border-left: 4px solid #ff0000; padding: 0.8rem 1rem; border-radius: 0 12px 12px 0; margin: 1rem 0; color: #ccaa77; font-size: 0.75rem; }
+        
+        @media (max-width: 600px) {
+            .comparison-table { font-size: 0.6rem; }
+            .guide-section { padding: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container header-flex">
+        <div class="logo"><span class="logo-text">UMBRELLA ARCHIVES</span><p>Resident Evil · Horror Never Dies</p></div>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Меню">☰</button>
+        <nav class="header-buttons" aria-label="Главное меню">
+            <a href="index.html" class="shop-link-btn"><i class="fas fa-home"></i> Главная</a>
+            <a href="shop.html" class="shop-link-btn"><i class="fas fa-store"></i> Магазин</a>
+            <a href="chat.html" class="shop-link-btn"><i class="fas fa-comments"></i> Чат</a>
+            <span style="position:relative;display:inline-block;">
+                <button class="shop-link-btn" id="moreBtn" aria-label="Дополнительные разделы"><i class="fas fa-ellipsis-h"></i> Ещё</button>
+                <div id="moreDropdown" style="display:none;position:absolute;top:100%;right:0;margin-top:4px;background:#0a0202;border:1px solid #8b0000;border-radius:12px;padding:0.4rem;z-index:200;min-width:160px;box-shadow:0 5px 20px rgba(0,0,0,0.8);">
+                    <a href="library.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-flask"></i> Вирусы</a>
+                    <a href="locations.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-map"></i> Локации</a>
+                    <a href="virus-creator.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-dna"></i> Конструктор</a>
+                    <a href="zombie-shooter.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-gun"></i> Тир</a>
+                    <a href="guide.html" class="shop-link-btn" aria-current="page" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-compass"></i> Гайд</a>
+                </div>
+            </span>
+            <span id="authContainer"></span>
+        </nav>
+    </div>
+</header>
+
+<main>
+<div class="container guide-content">
+    <section class="guide-header">
+        <h1 id="typingTitle"></h1>
+        <div class="subtitle-wrap">
+            <span class="subtitle" id="typingSubtitle"></span>
+            <span class="cursor" id="cursor"></span>
+        </div>
+    </section>
+
+    <article class="guide-section" aria-labelledby="start-heading">
+        <h2 id="start-heading"><i class="fas fa-flag-checkered"></i> С чего начать знакомство с серией</h2>
+        <p>Если вы хотите понять <strong>«классический» Resident Evil</strong>, лучше всего начать с первых трёх частей: RE1, RE2, RE3. Именно там заложены механики, которые могут вам понравиться:</p>
+        <ul>
+            <li><strong>Экономия патронов</strong> — каждый выстрел на счету, иногда выгоднее убежать</li>
+            <li><strong>Настоящие головоломки</strong> — статуи, кодовые замки, ловушки</li>
+            <li><strong>Музыка и атмосфера</strong> — неповторимый саундтрек и чувство постоянной угрозы</li>
+        </ul>
+        <p>Это ориентир, с чего стоит начинать знакомство с серией или на что равняться в собственных ожиданиях.</p>
+    </article>
+
+    <article class="guide-section" aria-labelledby="choose-heading">
+        <h2 id="choose-heading"><i class="fas fa-hand-pointer"></i> Как выбрать часть под себя</h2>
+        <p>Если вы выбираете, какую часть пройти или купить следующей, можно ориентироваться на <strong>камеру и стиль прохождения</strong>. Это поможет не ждать кардинальных изменений в серии, а выбирать то, что комфортнее лично вам.</p>
+        <table class="comparison-table">
+            <thead><tr><th>Критерий</th><th>От первого лица</th><th>От третьего лица</th></tr></thead>
+            <tbody>
+                <tr><td><strong>Игры</strong></td><td>RE7, RE8 Village</td><td>RE2, RE3, RE4 Remake</td></tr>
+                <tr><td><strong>Погружение</strong></td><td>Максимальное — вы видите мир глазами героя</td><td>Хорошее — видно персонажа и окружение</td></tr>
+                <tr><td><strong>Хоррор</strong></td><td>Очень высокий, чувство беспомощности</td><td>Умеренный, больше контроля</td></tr>
+                <tr><td><strong>Обзор в бою</strong></td><td>Ограничен</td><td>Отличный</td></tr>
+                <tr><td><strong>Кому подойдёт</strong></td><td>Любителям хоррора и напряжения</td><td>Тем, кому важен обзор и контроль</td></tr>
+            </tbody>
+        </table>
+    </article>
+
+    <article class="guide-section" aria-labelledby="analysis-heading">
+        <h2 id="analysis-heading"><i class="fas fa-magnifying-glass"></i> На что обращать внимание в новых частях</h2>
+        <p>При выборе части стоит смотреть не на общую атмосферу, а на <strong>баланс уровней и сложность</strong>. Если вы пишете разбор, лучше выделить:</p>
+        <ul>
+            <li><strong>Сбалансированы ли локации</strong> — равномерно ли распределены враги, ресурсы и укрытия</li>
+            <li><strong>Не завышена ли сложность искусственно</strong> — когда врагов просто делают «жирнее» или патронов меньше, вместо умного дизайна</li>
+            <li><strong>Есть ли отсылки к старым частям</strong> — для фанатов это особенно важно (например, в Requiem)</li>
+        </ul>
+    </article>
+
+    <article class="guide-section" aria-labelledby="chase-heading">
+        <h2 id="chase-heading"><i class="fas fa-person-running"></i> Если игра построена на преследовании</h2>
+        <p>Если часть (как Requiem) построена на <strong>преследовании и контроле темпа</strong>, а не на классических головоломках, это меняет подход к прохождению:</p>
+        <div class="guide-note">
+            <strong><i class="fas fa-exclamation-triangle"></i> Важно:</strong>
+            <ul style="margin-top:0.3rem;">
+                <li>Не торопиться</li>
+                <li>Следить за окружением</li>
+                <li>Не ожидать привычного ритма RE7 / RE8</li>
+            </ul>
+        </div>
+    </article>
+
+    <article class="guide-section" aria-labelledby="order-heading">
+        <h2 id="order-heading"><i class="fas fa-list-ol"></i> Рекомендуемый порядок прохождения</h2>
+        <table class="comparison-table">
+            <thead><tr><th>Цель</th><th>Порядок</th></tr></thead>
+            <tbody>
+                <tr><td>Понять классику</td><td>RE1 → RE2 → RE3 → RE Code Veronica</td></tr>
+                <tr><td>Максимум хоррора</td><td>RE7 → RE8 Village → RE1 Remake</td></tr>
+                <tr><td>Лучший экшен</td><td>RE4 Remake → RE5 → RE3 Remake</td></tr>
+                <tr><td>По хронологии</td><td>RE0 → RE1 → RE2 → RE3 → RE4 → RE5 → RE6 → RE7 → RE8</td></tr>
+            </tbody>
+        </table>
+    </article>
+</div>
+</main>
+
+<div class="mobile-menu-overlay" id="mobileOverlay"></div>
+<div class="mobile-menu" id="mobileMenu">
+    <button class="close-btn" id="closeMobileMenu">&times;</button>
+    <a href="index.html">🏠 Главная</a>
+    <a href="shop.html">🛒 Магазин</a>
+    <a href="chat.html">💬 Чат</a>
+    <a href="library.html">🧪 Вирусы</a>
+    <a href="locations.html">📍 Локации</a>
+    <a href="virus-creator.html">🧬 Конструктор</a>
+    <a href="zombie-shooter.html">🎯 Тир</a>
+    <a href="guide.html">🧭 Гайд</a>
+    <div class="mobile-auth-container"><a href="login.html">👤 Войти</a></div>
+</div>
+
+<footer><p>Resident Evil Fan Archive | <a href="privacy.html" style="color:#5a3a3a;font-size:0.6rem;">Политика конфиденциальности</a></p></footer>
+
+<script src="auth.js" defer></script>
+<script>
+(function() {
+    var moreBtn = document.getElementById('moreBtn');
+    if (moreBtn) {
+        moreBtn.addEventListener('click', function(e) {
+            e.preventDefault(); e.stopPropagation();
+            var d = document.getElementById('moreDropdown');
+            if (d) d.style.display = d.style.display === 'none' ? 'block' : 'none';
+        });
+    }
+    document.addEventListener('click', function() {
+        var d = document.getElementById('moreDropdown');
+        if (d) d.style.display = 'none';
+    });
+    
+    var hamburgerBtn = document.getElementById('hamburgerBtn');
+    var mobileMenu = document.getElementById('mobileMenu');
+    var mobileOverlay = document.getElementById('mobileOverlay');
+    var closeBtn = document.getElementById('closeMobileMenu');
+    function openMenu() { mobileMenu.classList.add('active'); mobileOverlay.classList.add('active'); document.body.style.overflow = 'hidden'; }
+    function closeMenu() { mobileMenu.classList.remove('active'); mobileOverlay.classList.remove('active'); document.body.style.overflow = ''; }
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', openMenu);
+    if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+    if (mobileOverlay) mobileOverlay.addEventListener('click', closeMenu);
+    
+    // Печатание
+    var titleEl = document.getElementById('typingTitle');
+    var subEl = document.getElementById('typingSubtitle');
+    var cursorEl = document.getElementById('cursor');
+    
+    var titleText = 'Гайд по серии Resident Evil';
+    var subText = 'С чего начать, как выбрать часть и на что обратить внимание';
+    var i = 0;
+    var j = 0;
+    
+    function typeTitle() {
+        if (i < titleText.length) {
+            titleEl.textContent += titleText.charAt(i);
+            i++;
+            setTimeout(typeTitle, 60);
+        } else {
+            setTimeout(typeSub, 300);
+        }
+    }
+    
+    function typeSub() {
+        if (j < subText.length) {
+            subEl.textContent += subText.charAt(j);
+            j++;
+            setTimeout(typeSub, 35);
+        } else {
+            cursorEl.classList.add('hidden');
+        }
+    }
+    
+    setTimeout(typeTitle, 300);
+})();
+</script>
+</body>
+</html>

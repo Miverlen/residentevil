@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Библиотека вирусов и врагов Resident Evil — Т-вирус, G-вирус, зомби, тираны | Umbrella Archives</title>
+    <meta name="description" content="Полный справочник био-оружия Umbrella: Т-вирус, G-вирус, C-вирус, T-Вероника, Las Plagas, Уроборос, Плесень. Все враги: зомби, лизуны, тираны, Немезис, семья Димитреску, Вескер.">
+    <meta name="keywords" content="Т-вирус, G-вирус, C-вирус, Плесень Resident Evil, зомби RE, Тиран Mr X, Немезис, Альсина Димитреску, Альберт Вескер, враги Resident Evil, био-оружие Umbrella">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .library-header { text-align: center; padding: 1rem; background: linear-gradient(135deg, #1a0505, #0a0202); border-radius: 30px; margin-bottom: 1rem; border: 1px solid #8b0000; animation: fadeInDown 0.6s ease; }
+        .library-header h1 { font-family: 'Special Elite', cursive; font-size: clamp(1.5rem, 5vw, 2rem); color: #8b0000; text-shadow: 0 0 10px rgba(139, 0, 0, 0.5); }
+        .library-header p { color: #ccaa77; font-size: 0.8rem; }
+        .section-title { font-family: 'Special Elite', cursive; color: #cc3333; font-size: clamp(1.3rem, 4vw, 1.6rem); margin: 1rem 0 0.8rem; border-left: 4px solid #ff0000; padding-left: 1rem; animation: slideInLeft 0.5s ease; }
+        .virus-grid, .enemy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+        .virus-card, .enemy-card { background: linear-gradient(135deg, #0a0404, #050101); border: 1px solid #5a1a1a; border-radius: 16px; padding: 0.8rem; transition: all 0.3s ease; animation: fadeInUp 0.5s ease; animation-fill-mode: both; }
+        .virus-card:hover, .enemy-card:hover { transform: translateY(-4px); border-color: #ff0000; box-shadow: 0 0 15px rgba(139, 0, 0, 0.4); }
+        .virus-icon, .enemy-icon { font-size: 1.8rem; margin-bottom: 0.4rem; transition: transform 0.2s; }
+        .virus-card:hover .virus-icon, .enemy-card:hover .enemy-icon { transform: scale(1.1); }
+        .virus-card h3, .enemy-card h3 { font-family: 'Special Elite', cursive; color: #cc6666; font-size: 1rem; margin-bottom: 0.3rem; }
+        .virus-card p, .enemy-card p { color: #d1c2a8; font-size: 0.75rem; line-height: 1.4; }
+        .virus-tabs { display: flex; gap: 0.3rem; margin: 0.5rem 0 0.3rem; border-bottom: 1px solid #3a0a0a; padding-bottom: 0.2rem; }
+        .tab-virus { background: rgba(0,0,0,0.5); border: none; padding: 0.2rem 0.6rem; border-radius: 20px; color: #ccaa77; cursor: pointer; font-size: 0.6rem; transition: all 0.2s; font-family: 'Special Elite', cursive; }
+        .tab-virus.active { background: #8b0000; color: white; box-shadow: 0 0 8px rgba(255,0,0,0.5); }
+        .virus-tab-content { display: none; color: #d1c2a8; font-size: 0.7rem; line-height: 1.4; margin: 0.3rem 0; padding: 0.2rem; background: rgba(0,0,0,0.3); border-radius: 10px; }
+        .virus-tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .char-image { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 12px; margin-bottom: 0.5rem; border: 1px solid #5a1a1a; transition: 0.2s; }
+        .enemy-card:hover .char-image { transform: scale(1.02); border-color: #ff0000; }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideInLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+        @media (max-width: 768px) { .virus-grid, .enemy-grid { grid-template-columns: 1fr; } .virus-card, .enemy-card { padding: 0.6rem; } .virus-icon, .enemy-icon { font-size: 1.5rem; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container header-flex">
+        <div class="logo"><span class="logo-text">UMBRELLA ARCHIVES</span><p>Resident Evil · Horror Never Dies</p></div>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Меню">☰</button>
+        <nav class="header-buttons" aria-label="Главное меню">
+            <button class="shop-link-btn" id="searchToggle" title="Поиск по вирусам и врагам" aria-label="Открыть поиск"><i class="fas fa-search"></i></button>
+            <a href="index.html" class="shop-link-btn"><i class="fas fa-home"></i> Главная</a>
+            <a href="shop.html" class="shop-link-btn"><i class="fas fa-store"></i> Магазин</a>
+            <a href="chat.html" class="shop-link-btn"><i class="fas fa-comments"></i> Чат</a>
+            <span style="position:relative;display:inline-block;">
+                <button class="shop-link-btn" id="moreBtn" aria-label="Дополнительные разделы"><i class="fas fa-ellipsis-h"></i> Ещё</button>
+                <div id="moreDropdown" style="display:none;position:absolute;top:100%;right:0;margin-top:4px;background:#0a0202;border:1px solid #8b0000;border-radius:12px;padding:0.4rem;z-index:200;min-width:160px;box-shadow:0 5px 20px rgba(0,0,0,0.8);">
+                    <a href="library.html" class="shop-link-btn" aria-current="page" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-flask"></i> Вирусы</a>
+                    <a href="locations.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-map"></i> Локации</a>
+                    <a href="virus-creator.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-dna"></i> Конструктор</a>
+                    <a href="zombie-shooter.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-gun"></i> Тир</a>
+                    <a href="guide.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-compass"></i> Гайд</a>
+                </div>
+            </span>
+            <span id="authContainer"></span>
+        </nav>
+    </div>
+    <div class="container" id="searchBar" style="display:none;padding-top:0.5rem;" role="search">
+        <div style="display:flex;gap:0.5rem;align-items:center;">
+            <input type="text" id="searchInput" placeholder="Поиск по вирусам и врагам..." aria-label="Поиск по библиотеке" style="flex:1;background:#1a0505;border:1px solid #8b0000;border-radius:20px;padding:0.5rem 1rem;color:#e5d9c6;font-size:0.8rem;">
+            <button class="shop-link-btn" id="searchClose" aria-label="Закрыть поиск" style="padding:0.4rem 0.8rem;"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="searchResults" style="margin-top:0.5rem;display:none;background:rgba(0,0,0,0.8);border:1px solid #5a1a1a;border-radius:12px;padding:0.5rem;max-height:300px;overflow-y:auto;"></div>
+    </div>
+</header>
+
+<main>
+<div class="container">
+    <section class="library-header">
+        <h1><i class="fas fa-flask"></i> Библиотека вирусов и врагов</h1>
+        <p>Изучите биологическое оружие, которое уничтожило миллионы</p>
+    </section>
+
+    <section aria-labelledby="viruses-heading">
+        <h2 id="viruses-heading" class="section-title"><i class="fas fa-biohazard"></i> Био-оружие и вирусы</h2>
+        <div class="virus-grid">
+            <!-- T-вирус -->
+            <article class="virus-card">
+                <h3>T-вирус</h3>
+                <div class="virus-tabs">
+                    <button class="tab-virus active" data-tab="base-t">Основа</button>
+                    <button class="tab-virus" data-tab="history-t">История</button>
+                    <button class="tab-virus" data-tab="props-t">Свойства</button>
+                </div>
+                <div class="virus-tab-content active" id="base-t">
+                    <p>Т-вирус (Tyrant virus) — Т-вирус (вирус «тиран») — вымышленный вирус из серии игр и фильмов Resident Evil, созданный корпорацией «Амбрелла» для разработки биологического оружия. Он обладает мутагенными свойствами, которые стремительно изменяют живые организмы, придавая им новые возможности.</p>
+                </div>
+                <div class="virus-tab-content" id="history-t">
+                    <p>Основа Т-вируса — вирус «Прародитель» (Progenitor virus), обнаруженный <b>в 1966 году</b> в Западной Африке. Его нашли лорды Озвелл Э. Спенсер, Эдвард Эшфорд и биохимик Джеймс Маркус во время экспедиции к цветку «Лестница к Солнцу». Этот вирус мог рекомбинировать гены инфицированных организмов благодаря уникальному свойству мутации ДНК.</p>
+                </div>
+                <div class="virus-tab-content" id="props-t">
+                    <b><p>Механизм действия:</p></b>
+                    <p>при контакте с клеткой вирус внедряет свой генетический код в клетку, заставляя её производить новые вирусные частицы, которые заражают соседние клетки.</p>
+                    <b><p>Эффекты:</p></b>
+                    <p>вызывает разрушение высших функций мозга, что приводит к животному поведению, агрессивности и каннибализму. Если человек мёртв на момент заражения, вирус поддерживает его тело, питая низшие функции мозга.</p>
+                    <b><p>Мутации:</b></p>
+                    <p>Т-вирус способен вызывать различные мутации у разных организмов. Например, он использовался для создания зомби, собак-зомби, «багровых голов» и других существ.</p>
+                </div>
+            </article>
+            
+            <!-- G-вирус -->
+            <article class="virus-card">
+                <h3>G-вирус</h3>
+                <div class="virus-tabs">
+                    <button class="tab-virus active" data-tab="base-g">Основа</button>
+                    <button class="tab-virus" data-tab="history-g">История</button>
+                    <button class="tab-virus" data-tab="props-g">Свойства</button>
+                </div>
+                <div class="virus-tab-content active" id="base-g">
+                    <p>G-вирус (или Джи-вирус) — модификация штамма T-вируса в серии игр Resident Evil. Главное отличие — эволюционирование существа в новый вид, способный размножаться самостоятельно.</p>
+                </div>
+                <div class="virus-tab-content" id="history-g">
+                    <p>G-вирус был открыт и создан учёным Уильямом Биркиным в секретной лаборатории корпорации Umbrella под городом Раккун. Цель — способствование эволюции человека.</p>
+                    <p>Впервые новую заразу вывели в 1988 году: соединили в теле маленькой девочки вирус «Прародитель» со специально созданным паразитом.</p>
+                    <p>На протяжении десяти лет Биркин улучшал G-вирус, а закончив, попытался передать образец правительству США. Но верхушка Umbrella прознала об этом и натравила на Биркина специальный отряд. Перед смертью Биркин успел ввести себе G-вирус и превратился в монстра.</p>
+                </div>
+                <div class="virus-tab-content" id="props-g">
+                    <p>G-вирус вызывает у носителя потерю разума и превращает его в жестокое чудовище, движимое лишь одной целью — передать вирус в виде эмбриона родственнику по крови.</p>
+                    <b><p>Регенеративные способности:</b></p>
+                    <p>вирус может восстановить мёртвые клетки.</p>
+                    <b><p>Мутации:</b></p>
+                    <p>чем большее количество вируса воздействует на организм, тем более сильным мутациям он подвергается.</p>
+                    <b><p>Способ передачи:</b></p>
+                    <p>один из двух известных способов: Биркин может физически имплантировать эмбрионы другим людям или ввести вирус. Через укус или царапины G-вирус не передаётся.</p>
+                    <p>В случае контакта с малым количеством G-вируса эффект схож с действием T-вируса — жертва превращается в зомби из-за регенеративной деятельности вируса в организме.</p>
+                </div>
+            </article>
+            
+            <!-- C-вирус -->
+            <article class="virus-card">
+                <h3>C-вирус</h3>
+                <div class="virus-tabs">
+                    <button class="tab-virus active" data-tab="base-c">Основа</button>
+                    <button class="tab-virus" data-tab="history-c">История</button>
+                    <button class="tab-virus" data-tab="props-c">Свойства</button>
+                </div>
+                <div class="virus-tab-content active" id="base-c">
+                    <p>C-вирус (Chrysalid Virus) — РНК-содержащий вирус из вселенной Resident Evil, созданный организацией «Семья» (The Family) как биологическое оружие нового поколения. Он стал аналогом T-вируса от корпорации Umbrella.</p>
+                </div>
+                <div class="virus-tab-content" id="history-c">
+                    <p>Проект C-вируса начался примерно <b>в 2001 году</b> под руководством доктора Карлы Радамес. В создании вируса участвовали гены вирусов t-Veronica и G-вируса. По некоторым данным, Дерек Симмонс, глава «Семьи», приобрёл t-Veronica у Мануэлы Идальго, а G-вирус получил от Шерри Биркин.</p>
+                    <p>Изначально проект был связан с созданием клона Ады Вонг, но позже C-вирус стал использоваться в военных целях.</p>
+                </div>
+                <div class="virus-tab-content" id="props-c">
+                    <b><p>Сохранение части интеллекта у мутантов:</b></p>
+                    <p>В отличие от T-вируса, заражённые C-вирусом могут сохранять способность координировать атаки и использовать оружие.</p>
+                    <b><p>Мутации:</b></p>
+                    <p>Вирус вызывает экстремальные мутации у людей, причём разные штаммы могут приводить к разным типам изменений. Например, он может превращать носителя в насекомоподобное существо, а также наделять способностью к регенерации.</p>
+                    <b><p>Реанимация мёртвых:</b></p>
+                    <p>Благодаря генам G-вируса C-вирус обладает ограниченными регенеративными свойствами, что позволяет оживлять ранее умершие ткани. Если вирус присутствует в газообразной форме, он может реанимировать трупы спустя много лет после их смерти.</p>
+                    <p><b>Трансформация в другие организмы:</b></p>
+                    <p>После начальной мутации C-вирус может изменять облик носителя, возможно, за счёт генов t-Veronica.</p>
+                </div>
+            </article>
+
+            <!-- T-Вероника -->
+            <article class="virus-card">
+                <h3>T-Вероника</h3>
+                <div class="virus-tabs">
+                    <button class="tab-virus active" data-tab="base-tv">Основа</button>
+                    <button class="tab-virus" data-tab="history-tv">История</button>
+                    <button class="tab-virus" data-tab="props-tv">Свойства</button>
+                </div>
+                <div class="virus-tab-content active" id="base-tv">
+                    <p>T‑Veronica — искусственный РНК‑вирус из вселенной Resident Evil, созданный Алексией Эшфорд.</p>
+                </div>
+                <div class="virus-tab-content" id="history-tv">
+                    <p>Алексия Эшфорд, учёная и одна из центральных фигур проекта CODE: Veronica, создала вирус <b>в 1981</b>, вдохновившись структурой муравьиной экосистемы. Она считала, что отношения между королевой муравьёв и её подданными отражают её видение отношений с человечеством.</p>
+                    <p>Чтобы добиться идеального симбиоза вируса и носителя, Алексия разработала метод криогенной заморозки. Низкая температура замедляла распространение вируса, позволяя ему адаптироваться к клеткам человека без потери умственных функций.</p>
+                    <p><b>В 2001-2003</b> Альберт Вескер продал вирус наркобарону Хавьеру Идальго для лечения его дочери Мануэлы. Это привело к созданию «Растения Вероника» и новым экспериментам. Позже Вескер передал штамм Экселле Джионне из TRICELL для разработки биоорганического оружия (Б.О.О.).</p>
+                </div>
+                <div class="virus-tab-content" id="props-tv">
+                    <b><p>Абсолютное доминирование:</b></p> 
+                    <p>Носитель может контролировать низкоуровневых заражённых (унаследовано от генов королевы муравьёв).</p>
+                    <b><p>Растительные признаки:</b></p>
+                    <p>Из‑за генов растений у некоторых мутантов появляются щупальца, хлоропласты или способность к фотосинтезу.</p>
+                    <b><p>Биологическое бессмертие:</b></p>
+                    <p>Вирус наследует это свойство от «Прародителя», позволяя носителю жить неопределённо долго при успешной адаптации.</p>
+                    <b><p>Репродуктивная способность:</b></p>
+                    <p>Вирус быстро размножается и способен разрушать экосистемы после внедрения.</p>
+                    <b><p>Сохранение интеллекта:</b></p>
+                    <p>При правильной адаптации носитель сохраняет разум и самосознание (в отличие от Т‑вируса, вызывающего полную потерю рассудка).</p>
+                </div>
+            </article>
+            
+            <!-- Las Plagas -->
+            <article class="virus-card">
+                <h3>Las Plagas</h3>
+                <div class="virus-tabs">
+                    <button class="tab-virus active" data-tab="base-lp">Основа</button>
+                    <button class="tab-virus" data-tab="history-lp">История</button>
+                    <button class="tab-virus" data-tab="props-lp">Свойства</button>
+                </div>
+                <div class="virus-tab-content active" id="base-lp">
+                    <p>Лас-Плагас (исп. Las Plagas — «зараза, чума» во множественном числе) — вымышленный организм-паразит из игр Resident Evil 4 и Resident Evil 5.</p>
+                </div>
+                <div class="virus-tab-content" id="history-lp">
+                    <p>Паразит был создан Озмундом Саддлером из более древнего предшественника, закопанного под руинами замка в окрестностях старого испанского поселения Пуэбло. Саддлер намеревался завладеть паразитом, чтобы получить финансовое и военное влияние на мировой арене.</p>
+                    <p>В течение многих лет паразит хранился в имении Рамона Салазара в Испании, но потом Салазар и Саддлер высвободили паразита и заразили им всех жителей в деревне. Саддлер смог подчинить себе паразита, что помогло ему контролировать всех селян.</p>
+                </div>
+                <div class="virus-tab-content" id="props-lp">
+                    <p>Первоначальная стадия — яйцо, в этой стадии паразит вводится в тело человека.</p>
+                    <p>Через некоторое время паразит развивается и становится взрослой особью.</p>
+                    <p>Он пытается соединиться с центром нервной системы жертвы для дальнейшего контроля, в результате чего заражённый начинает чувствовать ломку и боли.</p>
+                    <p>После полного соединения паразит способен полностью контролировать человека.</p>
+                    <p>По мере развития паразит способен не только контролировать человека, но и замещать собой нервный центр, что даёт возможность паразиту управлять телом даже после «смерти» носителя (например, после отстрела головы).</p>
+                    <p>Заражённые паразитом Лас-Плагас (ганадо) со временем теряют способность мыслить и рассуждать, превращаются в раба и способны подчиняться приказам паразита.</p>
+                </div>
+            </article>
+            
+            <!-- Прародитель -->
+            <article class="virus-card">
+                <h3>Прародитель</h3>
+                <div class="virus-tabs">
+                    <button class="tab-virus active" data-tab="base-pr">Основа</button>
+                    <button class="tab-virus" data-tab="history-pr">История</button>
+                    <button class="tab-virus" data-tab="props-pr">Свойства</button>
+                </div>
+                <div class="virus-tab-content active" id="base-pr">
+                    <p>Вирус «Прародитель» (Progenitor Virus) — ключевой элемент вселенной Resident Evil, ставший основой для создания биоорганического оружия. Это древний западноафриканский двуцепочечный РНК-вирус, способный заражать все формы жизни — растения, грибы, бактерии, животных и людей.</p>
+                </div>
+                <div class="virus-tab-content" id="history-pr">
+                    <p>Вирус был обнаружен <b>в 1966 году</b> будущими основателями корпорации Umbrella — Озвеллом Э. Спенсером, Эдвардом Эшфордом и Джеймсом Маркусом. Они нашли его в цветке, который местные племена называли «Лестница к солнцу» (Stairway to the Sun, Sonnentreppe). Растение содержало уникальный патоген, способный кардинально изменять ДНК носителя.</p>
+                    <p>Изначально учёные пытались вырастить цветок в Америке, но позже поняли, что нужными свойствами обладают только цветки, выросшие в одной из пещер на западе Африки.</p>
+                </div>
+                <div class="virus-tab-content" id="props-pr">
+                    <p><b>Мутация ДНК и рекомбинация генов:</b></p>
+                    <p>Вирус усиливает определённые характеристики носителя через мутации. При особых обстоятельствах он может вызывать спонтанные мутации.</p>
+                    <p><b>Способность оживлять давно умершие клетки:</b></p>
+                    <p>«Прародитель» способен создавать совершенно новое ядро в клетках заражённых.</p>
+                    <p><b>Регенеративный потенциал:</b></p>
+                    <p>Вирус может восстанавливать целые тела из фрагмента ткани.</p>
+                </div>
+            </article>
+
+            <!-- Уроборос -->
+            <article class="virus-card">
+                <h3>Уроборос</h3>
+                <div class="virus-tabs">
+                    <button class="tab-virus active" data-tab="base-u">Основа</button>
+                    <button class="tab-virus" data-tab="history-u">История</button>
+                    <button class="tab-virus" data-tab="props-u">Свойства</button>
+                </div>
+                <div class="virus-tab-content active" id="base-u">
+                    <p>Уроборос (Uroboros Virus) — это биологическое оружие во вселенной Resident Evil, созданное доктором Альбертом Вескером и компанией TRICELL на основе вируса «Прародитель». Название происходит от древнего символа — змеи или ящерицы, пожирающей собственный хвост, что символизирует цикличность и идею «обновления».</p>
+                </div>
+                <div class="virus-tab-content" id="history-u">
+                    <p><b>В 1966 году</b> Озвелл Э. Спенсер, Эдвард Эшфорд и Джеймс Маркус обнаружили вирус «Прародитель» в редких цветках «лестница к солнцу», которые росли в пещерах региона Киджуджу в Западной Африке. Это растение использовалось местным племенем ндипайя в церемониях: тот, кто выживал после употребления его лепестков (растение было ядовитым), получал сверхчеловеческие способности и становился вождём.</p>
+                    <p><b>В 2006 году</b> Альберт Вескер, узнав о планах Спенсера по созданию новой расы сверхлюдей с помощью вируса «Прародитель», убил его и присвоил этот план. Вескер объединился с Экселлой Джионне и начал разработку вируса «Уроборос» совместно с компанией TRICELL.</p>
+                </div>
+                <div class="virus-tab-content" id="props-u">
+                    <p><b>Генетическая селективность:</b></p>
+                    <p>Уроборос оценивает генетический код носителя и принимает бинарное решение: принять или отвергнуть. Для совместимых с вирусом людей он даёт сверхчеловеческие способности (силу, скорость, регенерацию), а для несовместимых — вызывает неконтролируемую мутацию.</p>
+                    <p><b>Побочные эффекты:</b></p>
+                    <p>При неудачной адаптации в теле хозяина могут формироваться червеобразные вирусные кисты или щупальца, которые поглощают органический материал и используют тело хозяина как средство передвижения. Внутри тела может образоваться крупный орган жёлто-оранжевого цвета, выступающий в качестве ядра органического размножения.</p>
+                    <p><b>Уязвимости:</b></p>
+                    <p>Одно из ключевых слабых мест — экстремальная уязвимость к огню и высоким температурам. Огонь и взрывы наносят катастрофический урон заражённым тканям. Также уязвимы ярко-оранжевые органы, которые служат мозгом существа. Их уничтожение нарушает способность организма поддерживать целостность, что приводит к распаду заражённой массы.</p>
+                    <p><b>Влияние на мёртвые ткани:</b></p>
+                    <p>Уроборос способен оживлять мёртвые клетки, преобразуя их в биомассу, которая может расти и усиливаться за счёт поглощения органического вещества.</p>
+                </div>
+            </article>
+            
+            <!-- Плесень -->
+            <article class="virus-card">
+                <h3>Плесень (Mold)</h3>
+                <div class="virus-tabs">
+                    <button class="tab-virus active" data-tab="base-m">Основа</button>
+                    <button class="tab-virus" data-tab="history-m">История</button>
+                    <button class="tab-virus" data-tab="props-m">Свойства</button>
+                </div>
+                <div class="virus-tab-content active" id="base-m">
+                    <p>Плесень (Mold) — это элемент вселенной игры Resident Evil, аномальный внутриклеточный паразит, структурно напоминающий род грибов Кладоспорий. В играх она также известна как мутогриб или мутамицет (от слова mutate и латинского суффикса -mycete, обозначающего «гриб»).</p>
+                </div>
+                <div class="virus-tab-content" id="history-m">
+                    <p>Считается, что плесень возникла в восточноевропейском горном массиве. Впервые она была подвергнута научному изучению в начале XX века.</p>
+                    <p><b>В 1990-х годах</b> образцы плесени были получены этой организацией как потенциальный источник для создания биологического оружия. В результате исследований появились генетически модифицированные виды плесени от A-типа до E-типа.</p>
+                    <p><b>В 1919 году</b> местный биолог Миранда случайно обнаружила плесень и решила использовать её, чтобы вернуть к жизни свою дочь. В течение следующего столетия она экспериментировала на других жителях деревни и проводила исследования по созданию генетически модифицированных организмов из плесени, таких как Каду.</p>
+                </div>
+                <div class="virus-tab-content" id="props-m">
+                    <p><b>Клеточная форма жизни:</b></p>
+                    <p>Обладает метаболизмом и вырабатывает ферменты для его регуляции. Среди них есть энзим, напоминающий теломеразу, благодаря которому клетки мутамицета, подобно раковым, являются бессмертными.</p>
+                    <p><b>Мицелий:</b></p>
+                    <p>Огромное скопление клеток образует мицелий — вегетативное тело мутамицета, которое возможно обозревать невооружённым глазом.</p>
+                    <p><b>Способность к горизонтальному переносу генов:</b></p>
+                    <p>При контакте с клеткой происходит обмен генетическим материалом, в результате чего клетки хозяина заменяются почти идентичными имитационными клетками, сформированными из плесени.</p>
+                    <p><b>Побочный эффект:</b></p>
+                    <p>Кожа заражённых приобретает бледно-зеленоватый оттенок из-за проникновения грибка через клетки.</p>
+                    <p><b>Способность к производству углеводородов:</b></p>
+                    <p>Разлагая и поглощая органику, мутамицет производит метан, являясь естественным источником этого газа в атмосфере.</p>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section aria-labelledby="enemies-heading">
+        <h2 id="enemies-heading" class="section-title"><i class="fas fa-skull"></i> Легендарные враги</h2>
+        <div class="enemy-grid">
+            <article class="enemy-card"><h3>Зомби</h3><img src="images/zommm.jpg" alt="Зомби — человек, заражённый Т-вирусом, потерявший разум" class="char-image" loading="lazy" width="400" height="400"><p>Самые узнаваемые враги серии. Зомби — это люди, заражённые Т-вирусом, который оживляет мёртвые ткани, но полностью уничтожает разум. Они медленные, но упорные, передвигаются толпами и реагируют на звук. Главная угроза — не один зомби, а десятки, окружающие вас со всех сторон. Уничтожить их можно только повреждением мозга или полным разрушением тела.</p></article>
+            <article class="enemy-card"><h3>Лизун (Licker)</h3><img src="images/Lic.jpg" alt="Лизун — мутировавший зомби без кожи с длинным языком и когтями" class="char-image" loading="lazy" width="400" height="400"><p>Мутировавшая форма зомби, возникшая после вторичной инфекции Т-вирусом. Лизуны лишены кожи, имеют огромный мозг, длинный язык и острые когти. Они слепы, но обладают невероятным слухом и обонянием. Передвигаются по стенам и потолкам, атакуют молниеносно. Впервые появились в Resident Evil 2.</p></article>
+            <article class="enemy-card"><h3>Тиран (Mr. X)</h3><img src="images/tyr.jpg" alt="Тиран Mr. X — биологическое оружие Umbrella, массивный гуманоидный монстр" class="char-image" loading="lazy" width="400" height="400"><p>Биологическое оружие, созданное Umbrella Corporation. Тираны — это массивные гуманоидные монстры с огромной физической силой и почти полной неуязвимостью. Их главная задача — преследовать и уничтожать цель. Mr. X из RE2 — один из самых известных T-103 моделей. Он медленно, но неумолимо идёт за игроком, пробивая стены и игнорируя большинство видов оружия.</p></article>
+            <article class="enemy-card"><h3>Немезис</h3><img src="images/nemz.jpg" alt="Немезис — усовершенствованный Тиран, охотник на членов S.T.A.R.S." class="char-image" loading="lazy" width="400" height="400"><p>Усовершенствованный Тиран, созданный специально для охоты на членов отряда S.T.A.R.S. В отличие от обычных Тиранов, Немезис обладает зачатками интеллекта, умеет пользоваться оружием (ракетница, миниган) и способен регенерировать повреждения. Он преследует игрока на протяжении всей игры Resident Evil 3, появляясь в самых неожиданных местах.</p></article>
+            <article class="enemy-card"><h3>Биторес Мендес</h3><img src="images/men.jpg" alt="Биторес Мендес — лидер секты Лос-Иллюминадос из RE4" class="char-image" loading="lazy" width="400" height="400"><p>Один из главных антагонистов Resident Evil 4. Мендес — лидер секты «Лос-Иллюминадос» в испанской деревне. Заражён паразитом Las Plagas, что дало ему сверхчеловеческую силу и способность выживать после смертельных ранений. В бою он использует телекинез и трансформируется в гигантского змееподобного монстра с длинной шеей и шипами.</p></article>
+            <article class="enemy-card"><h3>Альберт Вескер</h3><img src="images/albert.jpg" alt="Альберт Вескер — главный антагонист серии, бывший капитан S.T.A.R.S." class="char-image" loading="lazy" width="400" height="400"><p>Главный антагонист всей серии, бывший капитан отряда S.T.A.R.S. После предательства Umbrella он вводит себе вирус, становясь сверхчеловеком. Вескер обладает невероятной скоростью, силой, регенерацией и способностью уклоняться от пуль. Его главная цель — уничтожить слабое человечество и возглавить новую расу. Финал его истории происходит в Resident Evil 5.</p></article>
+            <article class="enemy-card"><h3>Оборотни</h3><img src="images/wer.jpg" alt="Оборотень — заражённый житель деревни из Resident Evil Village" class="char-image" loading="lazy" width="400" height="400"><p>Заражённые жители деревни в Resident Evil Village. Ликантропы — результат воздействия паразита Cadou. Они быстры, агрессивны, передвигаются на четырёх конечностях и охотятся стаями. Способны взбираться на стены и наносить огромный урон. Первая встреча с оборотнями — один из самых напряжённых моментов игры.</p></article>
+            <article class="enemy-card"><h3>Альсина Димитреску</h3><img src="images/alsina.jpg" alt="Альсина Димитреску — трёхметровая вампирша, глава замка из RE Village" class="char-image" loading="lazy" width="400" height="400"><p>Огромная вампироподобная аристократка из Resident Evil Village. Альсина — глава замка Димитреску. Она обладает огромным ростом (почти 3 метра), острыми когтями-лезвиями и способностью регенерировать. Пьёт кровь и питается людьми. В бою превращается в драконоподобного монстра с шипами и огромными крыльями.</p></article>
+            <article class="enemy-card"><h3>Бела Димитреску</h3><img src="images/bela.jpg" alt="Бела Димитреску — старшая дочь Альсины, управляет роем мух" class="char-image" loading="lazy" width="400" height="400"><p>Старшая дочь Альсины. Бела — одна из трёх сестёр, также заражённых паразитом Cadou. Она управляет роем мух, может рассыпаться на насекомых и собираться заново. Бела агрессивна и самоуверенна, но быстрее всех сестёр теряет самообладание в бою. Погибает от удара в замке.</p></article>
+            <article class="enemy-card"><h3>Кассандра Димитреску</h3><img src="images/cass.jpg" alt="Кассандра Димитреску — средняя дочь Альсины, самая жестокая из сестёр" class="char-image" loading="lazy" width="400" height="400"><p>Средняя дочь Альсины. Кассандра самая жестокая и циничная из сестёр. Она любит играть с жертвами и наслаждается их страхом. Как и сёстры, управляет мухами и может становиться роем. В бою использует когти и внезапные атаки из тучи насекомых.</p></article>
+            <article class="enemy-card"><h3>Даниэла Димитреску</h3><img src="images/dan.jpg" alt="Даниэла Димитреску — младшая дочь Альсины, эмоционально нестабильна" class="char-image" loading="lazy" width="400" height="400"><p>Младшая и самая эмоциональная дочь Альсины. Даниэла часто поёт и говорит загадками, её психика нестабильна. Она способна становиться призрачной и проходить сквозь стены. В бою она опасна своей непредсказуемостью и способностью создавать иллюзии. Погибает последней из сестёр.</p></article>
+            <article class="enemy-card"><h3>Карл Гейзенберг</h3><img src="images/Heisen.jpg" alt="Карл Гейзенберг — лорд фабрики из RE Village, управляет магнетизмом" class="char-image" loading="lazy" width="400" height="400"><p>Один из четырёх лордов Resident Evil Village, хозяин фабрики. Заражён паразитом Cadou, что дало ему магнитные способности. Гейзенберг мечтает уничтожить Мать Миранду и использует игрока для своих целей. В финале управляет гигантским механическим танком, а сам трансформируется в металлического монстра с турбиной и магнитными атаками.</p></article>
+            <article class="enemy-card"><h3>Донна Беневиенто</h3><img src="images/ben.jpg" alt="Донна Беневиенто — лорд кукол из RE Village, создаёт галлюцинации" class="char-image" loading="lazy" width="400" height="400"><p>Лорд кукол из Resident Evil Village, самая загадочная и жуткая из всех. Донна почти никогда не покидает свой особняк, управляя куклой Анджело как своим голосом. Её способность — создавать иллюзии и вызывать галлюцинации. Игрок проходит через самый психологически напряжённый уровень — дом Беневиенто, где нет оружия, есть только головоломки и гигантский младенец-монстр.</p></article>
+            <article class="enemy-card"><h3>Мать Миранда</h3><img src="images/mir.jpg" alt="Мать Миранда — главный антагонист RE Village, создательница паразита Cadou" class="char-image" loading="lazy" width="400" height="400"><p>Главный антагонист Resident Evil Village, создательница паразита Cadou. Миранда — древнее существо, которое считает себя матерью всего заражённого. Способна менять форму, летать, создавать щиты и атаковать шипами. В бою превращается в гигантского паукообразного монстра. Её цель — воскресить свою умершую дочь, используя детское тело дочери Итана Винтерс — Розы.</p></article>
+            <article class="enemy-card"><h3>Девочка</h3><img src="images/girl.jpg" alt="Девочка-клон из Resident Evil Requiem, создана синдикатом Соединения" class="char-image" loading="lazy" width="400" height="400"><p>Один из клонов, созданных преступным синдикатом «Соединения» в попытках заполучить «Элпис» Resident Evil Requiem.</p></article>
+            <article class="enemy-card"><h3>Виктор Гидеон</h3><img src="images/vic.jpg" alt="Виктор Гидеон — главный антагонист RE Requiem, бывший учёный Umbrella" class="char-image" loading="lazy" width="400" height="400"><p>Виктор Гидеон — главный антагонист Resident Evil Requiem. Он является бывшим ведущим исследователем Umbrella Corporation, который лично участвовал в разработке Т-вируса. Гидеон был ярым последователем основателя Umbrella, Озвелла Спенсера, и посвятил свою жизнь продолжению его дела. В отличие от многих монстров франшизы, Гидеон — это не просто обезумевшее чудовище, а хладнокровный и блестящий манипулятор.</p></article>
+        </div>
+    </section>
+</div>
+</main>
+    <section aria-labelledby="tips-heading" style="margin-top: 2rem;">
+        <h2 id="tips-heading" class="section-title"><i class="fas fa-book-open"></i> Советы выжившим</h2>
+        <div class="facts-grid">
+            <article class="fact-card">
+                <div class="fact-icon"></div>
+                <h3>Не торопитесь</h3>
+                <p>В играх, построенных на преследовании и контроле темпа (как Requiem), спешка — ваш главный враг. Исследуйте каждую комнату, прежде чем двигаться дальше.</p>
+            </article>
+            <article class="fact-card">
+                <div class="fact-icon"></div>
+                <h3>Слушайте окружение</h3>
+                <p>Звук — ваше главное преимущество. Шаги, скрип дверей, дыхание врага за стеной — всё это подскажет, где прячется опасность.</p>
+            </article>
+            <article class="fact-card">
+                <div class="fact-icon"></div>
+                <h3>Не ждите классических головоломок</h3>
+                <p>Современные части (RE7, RE8, Requiem) отошли от традиционных загадок. Вместо этого — поиск ключей, наблюдение и скрытность.</p>
+            </article>
+            <article class="fact-card">
+                <div class="fact-icon"></div>
+                <h3>Сохраняйтесь с умом</h3>
+                <p>В классических частях сохранения ограничены печатными машинками. В новых — автосейвы. Используйте момент: между крупными стычками всегда есть окно для сохранения.</p>
+            </article>
+        </div>
+    </section>
+
+<footer>
+    <p>Resident Evil Fan Archive | <a href="privacy.html" style="color:#5a3a3a;font-size:0.6rem;">Политика конфиденциальности</a></p>
+</footer>
+
+<script src="auth.js" defer></script>
+<script src="library-script.js" defer></script>
+<script src="blood-drops.js" defer></script>
+<!-- Мобильное меню -->
+<div class="mobile-menu-overlay" id="mobileOverlay"></div>
+<div class="mobile-menu" id="mobileMenu">
+    <button class="close-btn" id="closeMobileMenu">&times;</button>
+    <a href="index.html">🏠 Главная</a>
+    <a href="shop.html">🛒 Магазин</a>
+    <a href="chat.html">💬 Чат</a>
+    <a href="library.html">🧪 Вирусы</a>
+    <a href="locations.html">📍 Локации</a>
+    <a href="virus-creator.html">🧬 Конструктор</a>
+    <a href="zombie-shooter.html">🎯 Тир</a>
+    <a href="guide.html">🧭 Гайд</a>
+    <div class="mobile-auth-container" id="mobileAuthContainer">
+        <a href="login.html">👤 Войти</a>
+    </div>
+</div>
+<script>
+(function() {
+    var hamburgerBtn = document.getElementById('hamburgerBtn');
+    var mobileMenu = document.getElementById('mobileMenu');
+    var mobileOverlay = document.getElementById('mobileOverlay');
+    var closeBtn = document.getElementById('closeMobileMenu');
+    
+    function openMenu() {
+        mobileMenu.classList.add('active');
+        mobileOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeMenu() {
+        mobileMenu.classList.remove('active');
+        mobileOverlay.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', openMenu);
+    if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+    if (mobileOverlay) mobileOverlay.addEventListener('click', closeMenu);
+})();
+</script>
+</body>
+</html>

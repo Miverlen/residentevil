@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Мрачный тир Resident Evil — Стрельба по зомби, боссы, оружие | Umbrella Archives</title>
+    <meta name="description" content="Браузерная мини-игра в стиле Resident Evil: выберите оружие (пистолет, дробовик, магнум), переживите нашествие зомби и победите босса Тирана. Три уровня сложности!">
+    <meta name="keywords" content="тир Resident Evil, стрельба по зомби, мини-игра RE, зомби шутер, браузерная игра Resident Evil, Тиран босс">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        * { user-select: none; -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+        body { background: radial-gradient(ellipse at center, #0a0000 0%, #000000 100%); margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 1rem; }
+        .shooter-header { text-align: center; padding: 1rem; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); border-radius: 30px; margin-bottom: 1rem; border: 1px solid #8b0000; }
+        .shooter-header h1 { font-family: 'Special Elite', cursive; font-size: 1.8rem; background: linear-gradient(135deg, #ff3333, #8b0000); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .game-stats { display: flex; justify-content: center; gap: 1rem; margin: 1rem 0; flex-wrap: wrap; }
+        .stat-card { background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); border: 1px solid #8b0000; border-radius: 16px; padding: 0.5rem 1rem; text-align: center; min-width: 80px; }
+        .stat-value { font-family: 'Special Elite', cursive; font-size: 1.5rem; font-weight: bold; color: #ff3333; }
+        .weapon-selector, .difficulty-selector { display: flex; justify-content: center; gap: 0.5rem; margin: 0.5rem 0; flex-wrap: wrap; }
+        .weapon-btn, .difficulty-btn { background: rgba(0,0,0,0.6); border: 1px solid #5a1a1a; padding: 0.4rem 1rem; border-radius: 40px; color: #ccaa77; cursor: pointer; font-size: 0.8rem; transition: 0.2s; }
+        .weapon-btn.active, .difficulty-btn.active { background: #8b0000; border-color: #ff6666; color: white; }
+        .game-area { background: #000; border: 2px solid #8b0000; border-radius: 20px; margin: 1rem 0; overflow: hidden; box-shadow: 0 0 30px rgba(139,0,0,0.3); position: relative; }
+        .game-canvas { position: relative; width: 100%; height: 450px; background: radial-gradient(ellipse at center, #1a0000 0%, #000000 100%); overflow: hidden; cursor: crosshair; }
+        .crosshair { position: absolute; pointer-events: none; z-index: 1000; font-size: 1.2rem; color: rgba(255,50,50,0.8); transform: translate(-50%, -50%); text-shadow: 0 0 5px rgba(255,0,0,0.5); display: none; }
+        .zombie { position: absolute; font-size: 2.5rem; cursor: pointer; filter: drop-shadow(0 0 5px #8b0000); transition: transform 0.05s; z-index: 10; }
+        .bonus { position: absolute; font-size: 1.8rem; cursor: pointer; animation: pulse 1s infinite; z-index: 10; }
+        @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .damage-number { position: absolute; color: #ffcc00; font-weight: bold; font-size: 1rem; pointer-events: none; z-index: 200; animation: damageUp 0.8s ease-out forwards; text-shadow: 0 0 3px #000; }
+        @keyframes damageUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-40px); } }
+        .combo-popup { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); color: #ffcc00; font-family: 'Special Elite', cursive; font-size: 1.2rem; pointer-events: none; z-index: 200; animation: comboPop 0.6s ease-out forwards; text-shadow: 0 0 10px #ff6600; }
+        @keyframes comboPop { 0% { opacity: 0; transform: translateX(-50%) scale(0.5); } 50% { opacity: 1; transform: translateX(-50%) scale(1.2); } 100% { opacity: 0; transform: translateX(-50%) scale(1); } }
+        .boss-bar { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: #000000cc; border: 2px solid #ff0000; border-radius: 30px; padding: 0.3rem 1rem; font-size: 0.8rem; color: #ff6666; z-index: 20; font-family: 'Special Elite', cursive; white-space: nowrap; }
+        .game-controls { display: flex; justify-content: center; gap: 1rem; margin: 1rem 0; }
+        .game-btn { background: rgba(0,0,0,0.7); border: 1px solid #8b0000; padding: 0.5rem 1.2rem; border-radius: 40px; color: #ccaa77; cursor: pointer; font-size: 0.9rem; transition: 0.2s; }
+        .game-btn:hover { background: #8b0000; color: white; }
+        .game-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .results-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.98); z-index: 1000; justify-content: center; align-items: center; }
+        .results-modal.active { display: flex; }
+        .results-content { background: linear-gradient(135deg, #0a0202, #000); border: 2px solid #8b0000; border-radius: 30px; padding: 1.5rem; text-align: center; max-width: 320px; width: 90%; }
+        .achievements { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-top: 1rem; }
+        .achievement { background: rgba(0,0,0,0.5); border: 1px solid #2a0000; border-radius: 30px; padding: 0.2rem 0.6rem; font-size: 0.65rem; color: #5a3a3a; }
+        .achievement.unlocked { border-color: #ffaa33; color: #ffaa33; background: #2a1a0a; }
+        .achievement-toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #2a1a0a; border: 2px solid #ffaa33; color: #ffaa33; padding: 0.3rem 0.8rem; border-radius: 30px; font-family: 'Special Elite', cursive; font-size: 0.7rem; z-index: 2000; pointer-events: none; animation: toastIn 0.4s ease, toastOut 0.4s ease 2.5s forwards; }
+        @keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(-20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+        @keyframes toastOut { from { opacity: 1; } to { opacity: 0; } }
+        @media (max-width: 700px) { .game-canvas { height: 380px; } .zombie { font-size: 2rem; } .stat-value { font-size: 1.2rem; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container header-flex">
+        <div class="logo"><span class="logo-text">UMBRELLA ARCHIVES</span><p>Resident Evil · Horror Never Dies</p></div>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Меню">☰</button>
+        <nav class="header-buttons" aria-label="Главное меню">
+            <button class="shop-link-btn" id="searchToggle" title="Поиск" aria-label="Открыть поиск"><i class="fas fa-search"></i></button>
+            <a href="index.html" class="shop-link-btn">Главная</a>
+            <a href="shop.html" class="shop-link-btn">Магазин</a>
+            <a href="chat.html" class="shop-link-btn"><i class="fas fa-comments"></i> Чат</a>
+            <span style="position:relative;display:inline-block;">
+                <button class="shop-link-btn" id="moreBtn" aria-label="Дополнительные разделы"><i class="fas fa-ellipsis-h"></i> Ещё</button>
+                <div id="moreDropdown" style="display:none;position:absolute;top:100%;right:0;margin-top:4px;background:#0a0202;border:1px solid #8b0000;border-radius:12px;padding:0.4rem;z-index:200;min-width:160px;box-shadow:0 5px 20px rgba(0,0,0,0.8);">
+                    <a href="library.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-flask"></i> Вирусы</a>
+                    <a href="locations.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-map"></i> Локации</a>
+                    <a href="virus-creator.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-dna"></i> Конструктор</a>
+                    <a href="zombie-shooter.html" class="shop-link-btn" aria-current="page" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-gun"></i> Тир</a>
+                    <a href="guide.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-compass"></i> Гайд</a>
+                </div>
+            </span>
+            <span id="authContainer"></span>
+        </nav>
+    </div>
+    <div class="container" id="searchBar" style="display:none;padding-top:0.5rem;" role="search">
+        <div style="display:flex;gap:0.5rem;align-items:center;">
+            <input type="text" id="searchInput" placeholder="Поиск..." aria-label="Поисковый запрос" style="flex:1;background:#1a0505;border:1px solid #8b0000;border-radius:20px;padding:0.5rem 1rem;color:#e5d9c6;font-size:0.8rem;">
+            <button class="shop-link-btn" id="searchClose" aria-label="Закрыть поиск" style="padding:0.4rem 0.8rem;"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="searchResults" style="margin-top:0.5rem;display:none;"></div>
+    </div>
+</header>
+
+<main>
+<div class="container">
+    <section class="shooter-header">
+        <h1>МРАЧНЫЙ ТИР</h1>
+        <p>Выбери оружие | Выживи | Победи босса</p>
+    </section>
+    
+    <nav class="weapon-selector" id="weaponSelector" aria-label="Выбор оружия">
+        <button class="weapon-btn active" data-weapon="pistol">🔫 ПИСТОЛЕТ</button>
+        <button class="weapon-btn" data-weapon="shotgun">💥 ДРОБОВИК</button>
+        <button class="weapon-btn" data-weapon="magnum">💪 МАГНУМ</button>
+    </nav>
+    
+    <nav class="difficulty-selector" id="difficultySelector" aria-label="Выбор сложности">
+        <button class="difficulty-btn active" data-diff="easy">🟢 ЛЁГКИЙ</button>
+        <button class="difficulty-btn" data-diff="medium">🟡 СРЕДНИЙ</button>
+        <button class="difficulty-btn" data-diff="hard">🔴 ХАРДКОР</button>
+    </nav>
+    
+    <section class="game-stats" aria-label="Игровая статистика">
+        <div class="stat-card"><div class="stat-value" id="scoreValue">0</div><div class="stat-label">ОЧКИ</div></div>
+        <div class="stat-card"><div class="stat-value" id="timeValue">70</div><div class="stat-label">ВРЕМЯ</div></div>
+        <div class="stat-card"><div class="stat-value" id="killsValue">0</div><div class="stat-label">УБИТО</div></div>
+        <div class="stat-card"><div class="stat-value" id="accuracyValue">0</div><div class="stat-label">ТОЧНОСТЬ</div></div>
+        <div class="stat-card"><div class="stat-value" id="comboValue">0</div><div class="stat-label">КОМБО</div></div>
+    </section>
+    
+    <section class="game-area" aria-label="Игровое поле">
+        <div class="game-canvas" id="gameCanvas">
+            <div class="crosshair" id="crosshair">➕</div>
+        </div>
+    </section>
+    
+    <div class="game-controls">
+        <button class="game-btn" id="startBtn">НАЧАТЬ КОШМАР</button>
+        <button class="game-btn" id="resetBtn" disabled>СБРОС</button>
+    </div>
+    
+    <section class="achievements" id="achievementsList" aria-label="Достижения">
+        <div class="achievement" data-achieve="firstkill">ПЕРВЫЙ ВЫСТРЕЛ</div>
+        <div class="achievement" data-achieve="combomaster">КОМБО 10</div>
+        <div class="achievement" data-achieve="bosskiller">УБИЙЦА БОССА</div>
+        <div class="achievement" data-achieve="perfect">100% ТОЧНОСТЬ</div>
+        <div class="achievement" data-achieve="survivor">ХАРДКОР ВЫЖИВШИЙ</div>
+    </section>
+</div>
+</main>
+
+<div class="results-modal" id="resultsModal" role="dialog" aria-label="Результаты игры" aria-modal="true">
+    <div class="results-content">
+        <h2 style="color:#8b0000;">ВЫ УМЕРЛИ</h2>
+        <div class="final-score" id="finalScore" style="font-size:2rem;color:#ff3333;">0</div>
+        <p>очков | <span id="finalKills">0</span> убийств</p>
+        <p id="finalAccuracy">Точность: 0%</p>
+        <button class="game-btn" id="playAgainBtn">ПОПРОБОВАТЬ СНОВА</button>
+    </div>
+</div>
+
+<footer>
+    <p>Resident Evil Fan Archive | <a href="privacy.html" style="color:#5a3a3a;font-size:0.6rem;">Политика конфиденциальности</a></p>
+</footer>
+
+<script src="auth.js" defer></script>
+<script src="shooter-script.js" defer></script>
+<!-- Мобильное меню -->
+<div class="mobile-menu-overlay" id="mobileOverlay"></div>
+<div class="mobile-menu" id="mobileMenu">
+    <button class="close-btn" id="closeMobileMenu">&times;</button>
+    <a href="index.html">🏠 Главная</a>
+    <a href="shop.html">🛒 Магазин</a>
+    <a href="chat.html">💬 Чат</a>
+    <a href="library.html">🧪 Вирусы</a>
+    <a href="locations.html">📍 Локации</a>
+    <a href="virus-creator.html">🧬 Конструктор</a>
+    <a href="zombie-shooter.html">🎯 Тир</a>
+    <a href="guide.html">🧭 Гайд</a>
+    <div class="mobile-auth-container" id="mobileAuthContainer">
+        <a href="login.html">👤 Войти</a>
+    </div>
+</div>
+<script>
+(function() {
+    var hamburgerBtn = document.getElementById('hamburgerBtn');
+    var mobileMenu = document.getElementById('mobileMenu');
+    var mobileOverlay = document.getElementById('mobileOverlay');
+    var closeBtn = document.getElementById('closeMobileMenu');
+    
+    function openMenu() {
+        mobileMenu.classList.add('active');
+        mobileOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeMenu() {
+        mobileMenu.classList.remove('active');
+        mobileOverlay.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', openMenu);
+    if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+    if (mobileOverlay) mobileOverlay.addEventListener('click', closeMenu);
+})();
+</script>
+<script src="rain.js" defer></script>
+<script src="fog.js" defer></script>
+</body>
+</html>

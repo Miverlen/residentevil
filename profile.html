@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Личный кабинет — Профиль выжившего | Umbrella Archives</title>
+    <meta name="description" content="Ваш личный кабинет в Umbrella Archives: редактирование профиля, загрузка аватара и фона, история заказов, уровень и достижения.">
+    <meta name="keywords" content="личный кабинет Resident Evil, профиль Umbrella Archives, достижения RE, загрузить аватар">
+    <meta name="robots" content="noindex, follow">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .profile-page { max-width: 800px; margin: 0 auto; padding: 1rem; }
+        
+        /* Шапка профиля с фоном */
+        .profile-header {
+            position: relative;
+            border-radius: 20px;
+            margin-bottom: 1rem;
+            border: 1px solid #8b0000;
+            overflow: hidden;
+            min-height: 220px;
+            background: linear-gradient(135deg, #1a0505, #0a0202);
+        }
+        .profile-bg {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.4;
+            z-index: 0;
+        }
+        .profile-bg-placeholder {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, #2a0a0a 0%, #0a0202 100%);
+            z-index: 0;
+        }
+        .profile-header-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 1.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .profile-avatar-wrapper {
+            position: relative;
+            width: 90px;
+            height: 90px;
+            cursor: pointer;
+            group: avatar;
+        }
+        .profile-avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #8b0000;
+            background: #1a0505;
+            transition: opacity 0.2s;
+        }
+        .profile-avatar-placeholder {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 3px solid #8b0000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            background: #1a0505;
+            color: #8b5a3a;
+        }
+        .avatar-edit-overlay {
+            position: absolute;
+            top: 0; left: 0;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s;
+            cursor: pointer;
+            color: white;
+            font-size: 0.65rem;
+        }
+        .profile-avatar-wrapper:hover .avatar-edit-overlay {
+            opacity: 1;
+        }
+        
+        /* Никнейм */
+        .nickname-display {
+            font-family: 'Special Elite', cursive;
+            color: #e5d9c6;
+            font-size: 1.4rem;
+            cursor: pointer;
+            padding: 0.2rem 0.5rem;
+            border-radius: 8px;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .nickname-display:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        .nickname-display .edit-icon {
+            font-size: 0.6rem;
+            color: #8b5a3a;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .nickname-display:hover .edit-icon {
+            opacity: 1;
+        }
+        .nickname-edit-form {
+            display: none;
+            gap: 0.3rem;
+            align-items: center;
+        }
+        .nickname-edit-form input {
+            background: #1a0505;
+            border: 1px solid #8b0000;
+            border-radius: 20px;
+            padding: 0.3rem 0.8rem;
+            color: #e5d9c6;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            text-align: center;
+            width: 180px;
+        }
+        .nickname-edit-form input:focus {
+            outline: none;
+            border-color: #ff0000;
+        }
+        .nickname-edit-form button {
+            background: #8b0000;
+            border: none;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            padding: 0.3rem 0.6rem;
+            font-size: 0.7rem;
+            transition: 0.2s;
+        }
+        .nickname-edit-form button:hover { background: #cc0000; }
+        .nickname-edit-form button.cancel {
+            background: #2a0505;
+            border: 1px solid #5a1a1a;
+            color: #ccaa77;
+        }
+        
+        /* Уровень */
+        .profile-level {
+            display: inline-block;
+            padding: 0.2rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            background: #2a1a0a;
+            color: #ffaa33;
+            border: 1px solid #ffaa33;
+        }
+        .profile-exp-bar {
+            width: 100%;
+            max-width: 300px;
+            height: 8px;
+            background: #1a0505;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #3a0a0a;
+        }
+        .profile-exp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #8b0000, #ff3333);
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+        
+        /* Кнопки над фоном */
+        .bg-edit-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 2;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid #5a1a1a;
+            border-radius: 20px;
+            padding: 0.2rem 0.5rem;
+            color: #ccaa77;
+            cursor: pointer;
+            font-size: 0.55rem;
+            transition: 0.2s;
+        }
+        .bg-edit-btn:hover {
+            background: rgba(139,0,0,0.6);
+            border-color: #8b0000;
+        }
+        .bg-remove-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 2;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid #8b0000;
+            border-radius: 20px;
+            padding: 0.2rem 0.5rem;
+            color: #ff6666;
+            cursor: pointer;
+            font-size: 0.55rem;
+            transition: 0.2s;
+            display: none;
+        }
+        .bg-remove-btn:hover { background: #8b0000; color: white; }
+        
+        /* Сетка карточек */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .profile-card {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid #5a1a1a;
+            border-radius: 16px;
+            padding: 1rem;
+        }
+        .profile-card h2 {
+            font-family: 'Special Elite', cursive;
+            color: #cc3333;
+            font-size: 1rem;
+            margin-bottom: 0.8rem;
+            border-bottom: 1px solid #3a0a0a;
+            padding-bottom: 0.3rem;
+        }
+        .profile-card label {
+            display: block;
+            color: #cc6666;
+            font-size: 0.65rem;
+            margin-bottom: 0.2rem;
+        }
+        .profile-card input {
+            width: 100%;
+            background: #1a0505;
+            border: 1px solid #5a1a1a;
+            border-radius: 10px;
+            padding: 0.5rem;
+            color: #e5d9c6;
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+            font-family: 'Inter', sans-serif;
+        }
+        .profile-card input:focus {
+            outline: none;
+            border-color: #ff0000;
+        }
+        .profile-btn {
+            background: #8b0000;
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            font-size: 0.7rem;
+            transition: 0.2s;
+        }
+        .profile-btn:hover { background: #cc0000; }
+        .profile-btn.red {
+            background: #2a0505;
+            border: 1px solid #8b0000;
+            color: #ff6666;
+        }
+        .profile-btn.red:hover { background: #8b0000; color: white; }
+        .order-item {
+            background: rgba(0,0,0,0.3);
+            padding: 0.4rem 0.6rem;
+            border-radius: 10px;
+            margin-bottom: 0.3rem;
+            font-size: 0.7rem;
+            color: #ccaa77;
+            display: flex;
+            justify-content: space-between;
+        }
+        .empty-text {
+            color: #5a3a3a;
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 1rem;
+        }
+        .success-msg, .error-msg {
+            padding: 0.4rem;
+            border-radius: 10px;
+            font-size: 0.65rem;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            display: none;
+        }
+        .success-msg.show { display: block; background: #052a05; border: 1px solid #33ff33; color: #66ff66; }
+        .error-msg.show { display: block; background: #2a0505; border: 1px solid #ff3333; color: #ff6666; }
+        
+        /* Скрытый input для файлов */
+        .hidden-file-input { display: none; }
+        
+        @media (max-width: 480px) {
+            .profile-grid { grid-template-columns: 1fr; }
+            .profile-header { min-height: 180px; }
+            .profile-avatar, .profile-avatar-wrapper, .avatar-edit-overlay { width: 70px; height: 70px; }
+            .profile-avatar-placeholder { width: 70px; height: 70px; font-size: 2rem; }
+            .nickname-display { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container header-flex">
+        <div class="logo"><span class="logo-text">UMBRELLA ARCHIVES</span><p>Resident Evil · Horror Never Dies</p></div>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Меню">☰</button>
+        <nav class="header-buttons" aria-label="Главное меню">
+            <button class="shop-link-btn" id="searchToggle" title="Поиск" aria-label="Открыть поиск"><i class="fas fa-search"></i></button>
+            <a href="index.html" class="shop-link-btn"><i class="fas fa-home"></i> Главная</a>
+            <a href="shop.html" class="shop-link-btn"><i class="fas fa-store"></i> Магазин</a>
+            <a href="chat.html" class="shop-link-btn"><i class="fas fa-comments"></i> Чат</a>
+            <span style="position:relative;display:inline-block;">
+                <button class="shop-link-btn" id="moreBtn" aria-label="Дополнительные разделы"><i class="fas fa-ellipsis-h"></i> Ещё</button>
+                <div id="moreDropdown" style="display:none;position:absolute;top:100%;right:0;margin-top:4px;background:#0a0202;border:1px solid #8b0000;border-radius:12px;padding:0.4rem;z-index:200;min-width:160px;box-shadow:0 5px 20px rgba(0,0,0,0.8);">
+                    <a href="library.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-flask"></i> Вирусы</a>
+                    <a href="locations.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-map"></i> Локации</a>
+                    <a href="virus-creator.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-dna"></i> Конструктор</a>
+                    <a href="zombie-shooter.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-gun"></i> Тир</a>
+                </div>
+            </span>
+            <span id="authContainer"></span>
+        </nav>
+    </div>
+    <div class="container" id="searchBar" style="display:none;padding-top:0.5rem;" role="search">
+        <div style="display:flex;gap:0.5rem;align-items:center;">
+            <input type="text" id="searchInput" placeholder="Поиск..." aria-label="Поисковый запрос" style="flex:1;background:#1a0505;border:1px solid #8b0000;border-radius:20px;padding:0.5rem 1rem;color:#e5d9c6;font-size:0.8rem;">
+            <button class="shop-link-btn" id="searchClose" aria-label="Закрыть поиск" style="padding:0.4rem 0.8rem;"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="searchResults" style="margin-top:0.5rem;display:none;"></div>
+    </div>
+</header>
+
+<main>
+<div class="container profile-page">
+    <section class="profile-header" id="profileHeader">
+        <div class="profile-bg-placeholder" id="bgPlaceholder"></div>
+        <img class="profile-bg" id="profileBg" src="" alt="" style="display:none;">
+        
+        <button class="bg-edit-btn" id="bgEditBtn" title="Сменить фон профиля"><i class="fas fa-camera"></i> Фон</button>
+        <button class="bg-remove-btn" id="bgRemoveBtn" title="Убрать фон"><i class="fas fa-times"></i> Убрать</button>
+        
+        <div class="profile-header-content">
+            <div class="profile-avatar-wrapper" id="avatarWrapper" title="Нажмите, чтобы сменить аватар">
+                <div id="avatarArea"></div>
+                <div class="avatar-edit-overlay"><i class="fas fa-camera"></i></div>
+            </div>
+            
+            <!-- Никнейм -->
+            <div class="nickname-display" id="nicknameDisplay" title="Нажмите, чтобы изменить ник">
+                <span id="profileNickname">Гость</span>
+                <span class="edit-icon"><i class="fas fa-pen"></i></span>
+            </div>
+            <div class="nickname-edit-form" id="nicknameEditForm">
+                <input type="text" id="nicknameEditInput" maxlength="30" minlength="2" placeholder="Новый ник">
+                <button id="nicknameSaveBtn"><i class="fas fa-check"></i></button>
+                <button class="cancel" id="nicknameCancelBtn"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <div class="profile-level" id="profileLevel">Выживший</div>
+            <div class="profile-exp-bar">
+                <div class="profile-exp-fill" id="profileExpFill" style="width: 0%;"></div>
+            </div>
+            <p style="color:#8b5a3a;font-size:0.65rem;" id="profileExpText">Опыт: 0 / 50</p>
+        </div>
+    </section>
+    
+    <div class="profile-grid">
+        <article class="profile-card" aria-labelledby="security-heading">
+            <h2 id="security-heading"><i class="fas fa-lock"></i> Безопасность</h2>
+            <div class="success-msg" id="profileSuccess" role="status"></div>
+            <div class="error-msg" id="profileError" role="alert"></div>
+            <label for="editPassword">Новый пароль</label>
+            <input type="password" id="editPassword" placeholder="Оставьте пустым" minlength="4" autocomplete="new-password">
+            <button class="profile-btn" id="savePasswordBtn"><i class="fas fa-save"></i> Сменить пароль</button>
+        </article>
+        
+        <article class="profile-card" aria-labelledby="orders-heading">
+            <h2 id="orders-heading"><i class="fas fa-shopping-bag"></i> История заказов</h2>
+            <div id="ordersList"><div class="empty-text">Заказов пока нет</div></div>
+        </article>
+        
+        <article class="profile-card" aria-labelledby="danger-heading">
+            <h2 id="danger-heading"><i class="fas fa-skull"></i> Опасная зона</h2>
+            <p style="color:#8b5a3a;font-size:0.65rem;margin-bottom:0.5rem;">Удаление аккаунта необратимо. Все данные будут потеряны.</p>
+            <button class="profile-btn red" id="deleteAccountBtn"><i class="fas fa-trash"></i> Удалить аккаунт</button>
+        </article>
+    </div>
+</div>
+</main>
+
+<footer>
+    <p>Resident Evil Fan Archive | <a href="privacy.html" style="color:#5a3a3a;font-size:0.6rem;">Политика конфиденциальности</a></p>
+</footer>
+
+<!-- Скрытые input для загрузки файлов -->
+<input type="file" class="hidden-file-input" id="avatarFileInput" accept="image/*">
+<input type="file" class="hidden-file-input" id="bgFileInput" accept="image/*">
+
+<script src="auth.js" defer></script>
+<script>
+(function initProfile() {
+    if (typeof currentUser === 'undefined') {
+        setTimeout(initProfile, 100);
+        return;
+    }
+    
+    if (!currentUser) {
+        window.location.href = 'login.html';
+        return;
+    }
+    
+    // ========== МЕНЮ ==========
+    var moreBtn = document.getElementById('moreBtn');
+    if (moreBtn) {
+        moreBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var d = document.getElementById('moreDropdown');
+            if (d) d.style.display = d.style.display === 'none' ? 'block' : 'none';
+        });
+    }
+    document.addEventListener('click', function() {
+        var d = document.getElementById('moreDropdown');
+        if (d) d.style.display = 'none';
+    });
+    
+    // ========== ПОИСК ==========
+    var searchToggle = document.getElementById('searchToggle');
+    var searchClose = document.getElementById('searchClose');
+    if (searchToggle) {
+        searchToggle.addEventListener('click', function() {
+            var bar = document.getElementById('searchBar');
+            if (bar) {
+                bar.style.display = bar.style.display === 'none' ? 'block' : 'none';
+                if (bar.style.display === 'block') {
+                    var inp = document.getElementById('searchInput');
+                    if (inp) inp.focus();
+                }
+            }
+        });
+    }
+    if (searchClose) {
+        searchClose.addEventListener('click', function() {
+            var bar = document.getElementById('searchBar');
+            if (bar) bar.style.display = 'none';
+        });
+    }
+    
+            // ========== ЗАГРУЗКА АВАТАРА С УСТРОЙСТВА ==========
+    var avatarFileInput = document.getElementById('avatarFileInput');
+    var avatarWrapper = document.getElementById('avatarWrapper');
+    
+    if (avatarWrapper && avatarFileInput) {
+        avatarWrapper.addEventListener('click', function() {
+            avatarFileInput.click();
+        });
+        
+        avatarFileInput.addEventListener('change', function() {
+            var file = this.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showError('Выберите изображение');
+                return;
+            }
+            if (file.size > 10 * 1024 * 1024) {
+                showError('Файл слишком большой (макс. 10 МБ)');
+                return;
+            }
+            
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var img = new Image();
+                img.onload = function() {
+                    // Берём минимальную сторону, но не больше 500
+                    var size = Math.min(img.width, img.height, 500);
+                    
+                    var canvas = document.createElement('canvas');
+                    canvas.width = size;
+                    canvas.height = size;
+                    var ctx = canvas.getContext('2d');
+                    
+                    // Обрезаем центр
+                    var sx = (img.width - size) / 2;
+                    var sy = (img.height - size) / 2;
+                    ctx.drawImage(img, sx, sy, size, size, 0, 0, size, size);
+                    
+                    var base64 = canvas.toDataURL('image/jpeg', 0.9);
+                    
+                    // Сохраняем
+                    currentUser.avatar = base64;
+                    var allUsers = JSON.parse(localStorage.getItem('umbrellaUsers')) || {};
+                    var login = currentUser.email;
+                    if (allUsers[login]) {
+                        allUsers[login].avatar = base64;
+                        localStorage.setItem('umbrellaUsers', JSON.stringify(allUsers));
+                    }
+                    localStorage.setItem('umbrellaCurrentUser', JSON.stringify(currentUser));
+                    loadProfile();
+                    if (typeof updateHeaderUI === 'function') updateHeaderUI();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            this.value = '';
+        });
+    }
+    
+    // ========== ЗАГРУЗКА ФОНА ПРОФИЛЯ ==========
+    var bgFileInput = document.getElementById('bgFileInput');
+    var bgEditBtn = document.getElementById('bgEditBtn');
+    var bgRemoveBtn = document.getElementById('bgRemoveBtn');
+    var profileBg = document.getElementById('profileBg');
+    var bgPlaceholder = document.getElementById('bgPlaceholder');
+    
+    if (bgEditBtn && bgFileInput) {
+        bgEditBtn.addEventListener('click', function() {
+            bgFileInput.click();
+        });
+        
+        bgFileInput.addEventListener('change', function() {
+            var file = this.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showError('Выберите изображение');
+                return;
+            }
+            if (file.size > 10 * 1024 * 1024) {
+                showError('Файл слишком большой (макс. 10 МБ)');
+                return;
+            }
+            
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                // Сжимаем до 800px ширины
+                var img = new Image();
+                img.onload = function() {
+                    var canvas = document.createElement('canvas');
+                    var maxW = 800;
+                    var scale = Math.min(1, maxW / img.width);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    var ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    var base64 = canvas.toDataURL('image/jpeg', 0.7);
+                    
+                    // Сохраняем
+                    var allUsers = JSON.parse(localStorage.getItem('umbrellaUsers')) || {};
+                    var login = currentUser.email;
+                    if (allUsers[login]) {
+                        allUsers[login].profileBg = base64;
+                        localStorage.setItem('umbrellaUsers', JSON.stringify(allUsers));
+                    }
+                    currentUser.profileBg = base64;
+                    localStorage.setItem('umbrellaCurrentUser', JSON.stringify(currentUser));
+                    loadProfileBg();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            this.value = '';
+        });
+    }
+    
+    if (bgRemoveBtn) {
+        bgRemoveBtn.addEventListener('click', function() {
+            var allUsers = JSON.parse(localStorage.getItem('umbrellaUsers')) || {};
+            var login = currentUser.email;
+            if (allUsers[login]) {
+                allUsers[login].profileBg = '';
+                localStorage.setItem('umbrellaUsers', JSON.stringify(allUsers));
+            }
+            currentUser.profileBg = '';
+            localStorage.setItem('umbrellaCurrentUser', JSON.stringify(currentUser));
+            loadProfileBg();
+        });
+    }
+    
+    function loadProfileBg() {
+        var bg = currentUser.profileBg || '';
+        if (bg && profileBg && bgPlaceholder) {
+            profileBg.src = bg;
+            profileBg.style.display = 'block';
+            bgPlaceholder.style.display = 'none';
+            bgEditBtn.style.display = 'none';
+            bgRemoveBtn.style.display = 'block';
+        } else {
+            if (profileBg) profileBg.style.display = 'none';
+            if (bgPlaceholder) bgPlaceholder.style.display = 'block';
+            if (bgEditBtn) bgEditBtn.style.display = 'block';
+            if (bgRemoveBtn) bgRemoveBtn.style.display = 'none';
+        }
+    }
+    
+    // ========== УДОБНАЯ СМЕНА НИКА ==========
+    var nicknameDisplay = document.getElementById('nicknameDisplay');
+    var nicknameEditForm = document.getElementById('nicknameEditForm');
+    var nicknameEditInput = document.getElementById('nicknameEditInput');
+    var nicknameSaveBtn = document.getElementById('nicknameSaveBtn');
+    var nicknameCancelBtn = document.getElementById('nicknameCancelBtn');
+    
+    if (nicknameDisplay) {
+        nicknameDisplay.addEventListener('click', function() {
+            nicknameDisplay.style.display = 'none';
+            nicknameEditForm.style.display = 'flex';
+            nicknameEditInput.value = currentUser.nickname || '';
+            nicknameEditInput.focus();
+        });
+    }
+    
+    function saveNickname() {
+        var newNick = nicknameEditInput.value.trim();
+        if (!newNick || newNick.length < 2) {
+            showError('Никнейм минимум 2 символа');
+            return;
+        }
+        if (newNick.length > 30) {
+            showError('Никнейм слишком длинный');
+            return;
+        }
+        
+        var allUsers = JSON.parse(localStorage.getItem('umbrellaUsers')) || {};
+        var login = currentUser.email;
+        if (allUsers[login]) {
+            allUsers[login].nickname = newNick;
+            localStorage.setItem('umbrellaUsers', JSON.stringify(allUsers));
+        }
+        currentUser.nickname = newNick;
+        localStorage.setItem('umbrellaCurrentUser', JSON.stringify(currentUser));
+        
+        nicknameEditForm.style.display = 'none';
+        nicknameDisplay.style.display = 'inline-flex';
+        document.getElementById('profileNickname').textContent = newNick;
+        if (typeof updateHeaderUI === 'function') updateHeaderUI();
+    }
+    
+    function cancelNickname() {
+        nicknameEditForm.style.display = 'none';
+        nicknameDisplay.style.display = 'inline-flex';
+    }
+    
+    if (nicknameSaveBtn) nicknameSaveBtn.addEventListener('click', saveNickname);
+    if (nicknameCancelBtn) nicknameCancelBtn.addEventListener('click', cancelNickname);
+    if (nicknameEditInput) {
+        nicknameEditInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') saveNickname();
+        });
+    }
+    
+    // ========== СООБЩЕНИЯ ==========
+    function showError(text) {
+        var el = document.getElementById('profileError');
+        var succ = document.getElementById('profileSuccess');
+        if (el) {
+            el.textContent = text;
+            el.classList.add('show');
+            if (succ) succ.classList.remove('show');
+            setTimeout(function() { el.classList.remove('show'); }, 3000);
+        }
+    }
+    
+    function showSuccess(text) {
+        var el = document.getElementById('profileSuccess');
+        var err = document.getElementById('profileError');
+        if (el) {
+            el.textContent = text;
+            el.classList.add('show');
+            if (err) err.classList.remove('show');
+            setTimeout(function() { el.classList.remove('show'); }, 3000);
+        }
+    }
+    
+    // ========== ЗАГРУЗКА ПРОФИЛЯ ==========
+    function loadProfile() {
+        var exp = currentUser.exp || 0;
+        var lvl = currentUser.level || 1;
+        var thresholds = window.levelThresholds || [0, 50, 150, 350, 700, 1200, 2000, 3500, 6000, 10000];
+        var nextLvl = thresholds[Math.min(lvl, 10) - 1] || 50;
+        var prevLvl = lvl > 1 ? thresholds[lvl - 2] : 0;
+        var progress = nextLvl > prevLvl ? ((exp - prevLvl) / (nextLvl - prevLvl)) * 100 : 100;
+        
+        document.getElementById('profileNickname').textContent = currentUser.nickname;
+        document.getElementById('profileLevel').textContent = currentUser.levelName || 'Выживший';
+        document.getElementById('profileExpFill').style.width = Math.min(100, Math.max(0, progress)) + '%';
+        document.getElementById('profileExpText').textContent = 'Опыт: ' + exp + ' / ' + nextLvl;
+        
+        // Аватар
+        var avatarArea = document.getElementById('avatarArea');
+        if (avatarArea) {
+            while (avatarArea.firstChild) avatarArea.removeChild(avatarArea.firstChild);
+            
+            if (currentUser.avatar && /^(https?:\/\/|data:image\/)/i.test(currentUser.avatar)) {
+                var img = document.createElement('img');
+                img.src = currentUser.avatar;
+                img.alt = 'Аватар пользователя ' + (currentUser.nickname || '');
+                img.className = 'profile-avatar';
+                img.onerror = function() {
+                    this.style.display = 'none';
+                    showPlaceholder(avatarArea);
+                };
+                avatarArea.appendChild(img);
+            } else {
+                showPlaceholder(avatarArea);
+            }
+        }
+        
+        function showPlaceholder(area) {
+            var placeholder = document.createElement('div');
+            placeholder.className = 'profile-avatar-placeholder';
+            placeholder.innerHTML = '<i class="fas fa-user-circle"></i>';
+            area.appendChild(placeholder);
+        }
+        
+        // История заказов
+        var orders = currentUser.orders || [];
+        var ordersList = document.getElementById('ordersList');
+        if (ordersList) {
+            while (ordersList.firstChild) ordersList.removeChild(ordersList.firstChild);
+            
+            if (orders.length === 0) {
+                var empty = document.createElement('div');
+                empty.className = 'empty-text';
+                empty.textContent = 'Заказов пока нет';
+                ordersList.appendChild(empty);
+            } else {
+                orders.forEach(function(o) {
+                    var item = document.createElement('div');
+                    item.className = 'order-item';
+                    
+                    var span1 = document.createElement('span');
+                    span1.textContent = (o.date || '') + ' — ' + (o.items || '');
+                    
+                    var span2 = document.createElement('span');
+                    span2.style.cssText = 'color:#ff6666;';
+                    span2.textContent = (o.total || '0') + '₽';
+                    
+                    item.appendChild(span1);
+                    item.appendChild(span2);
+                    ordersList.appendChild(item);
+                });
+            }
+        }
+    }
+    
+    // ========== СМЕНА ПАРОЛЯ ==========
+    var savePasswordBtn = document.getElementById('savePasswordBtn');
+    if (savePasswordBtn) {
+        savePasswordBtn.addEventListener('click', function() {
+            var password = document.getElementById('editPassword').value;
+            if (!password || password.length < 4) {
+                showError('Пароль минимум 4 символа');
+                return;
+            }
+            
+            var fields = { password: password };
+            var result = updateProfile(fields);
+            
+            if (result) {
+                document.getElementById('editPassword').value = '';
+                showSuccess('Пароль обновлён!');
+            } else {
+                showError('Ошибка смены пароля');
+            }
+        });
+    }
+    
+    // ========== УДАЛЕНИЕ АККАУНТА ==========
+    var deleteBtn = document.getElementById('deleteAccountBtn');
+    if (deleteBtn) {
+        deleteBtn.addEventListener('click', function() {
+            if (confirm('Вы уверены? Это действие необратимо.')) {
+                if (confirm('Последнее предупреждение. Удалить аккаунт навсегда?')) {
+                    var login = currentUser.email;
+                    var allUsers = JSON.parse(localStorage.getItem('umbrellaUsers')) || {};
+                    delete allUsers[login];
+                    localStorage.setItem('umbrellaUsers', JSON.stringify(allUsers));
+                    logoutUser();
+                    window.location.href = 'index.html';
+                }
+            }
+        });
+    }
+    
+    // ========== ИНИЦИАЛИЗАЦИЯ ==========
+    loadProfile();
+    loadProfileBg();
+})();
+</script>
+<!-- Мобильное меню -->
+<div class="mobile-menu-overlay" id="mobileOverlay"></div>
+<div class="mobile-menu" id="mobileMenu">
+    <button class="close-btn" id="closeMobileMenu">&times;</button>
+    <a href="index.html">🏠 Главная</a>
+    <a href="shop.html">🛒 Магазин</a>
+    <a href="chat.html">💬 Чат</a>
+    <a href="library.html">🧪 Вирусы</a>
+    <a href="locations.html">📍 Локации</a>
+    <a href="virus-creator.html">🧬 Конструктор</a>
+    <a href="zombie-shooter.html">🎯 Тир</a>
+    <a href="guide.html">🧭 Гайд</a>
+    <div class="mobile-auth-container" id="mobileAuthContainer">
+        <a href="login.html">👤 Войти</a>
+    </div>
+</div>
+<script>
+(function() {
+    var hamburgerBtn = document.getElementById('hamburgerBtn');
+    var mobileMenu = document.getElementById('mobileMenu');
+    var mobileOverlay = document.getElementById('mobileOverlay');
+    var closeBtn = document.getElementById('closeMobileMenu');
+    
+    function openMenu() {
+        mobileMenu.classList.add('active');
+        mobileOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeMenu() {
+        mobileMenu.classList.remove('active');
+        mobileOverlay.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', openMenu);
+    if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+    if (mobileOverlay) mobileOverlay.addEventListener('click', closeMenu);
+})();
+</script>
+</body>
+</html>

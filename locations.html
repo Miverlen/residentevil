@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Локации Resident Evil — Особняк Арклей, участок RPD, замок Димитреску | Umbrella Archives</title>
+    <meta name="description" content="Галерея всех локаций Resident Evil: особняк Арклей, полицейский участок RPD, лаборатория Nest, дом Бейкеров, замок Димитреску, фабрика Хайзенберга и другие.">
+    <meta name="keywords" content="локации Resident Evil, особняк Арклей, полицейский участок RPD, замок Димитреску, дом Бейкеров, лаборатория Nest, места RE">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .locations-header { text-align: center; padding: 1rem; background: linear-gradient(135deg, #1a0505, #0a0202); border-radius: 30px; margin-bottom: 1rem; border: 1px solid #8b0000; animation: fadeInDown 0.6s ease; }
+        .locations-header h1 { font-family: 'Special Elite', cursive; font-size: clamp(1.5rem, 5vw, 2rem); color: #8b0000; text-shadow: 0 0 10px rgba(139, 0, 0, 0.5); }
+        .locations-header p { color: #ccaa77; font-size: 0.8rem; }
+        .locations-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+        .location-card { background: linear-gradient(135deg, #0a0404, #050101); border: 1px solid #5a1a1a; border-radius: 16px; padding: 0.8rem; text-align: center; transition: all 0.3s ease; animation: fadeInUp 0.5s ease; animation-fill-mode: both; }
+        .location-card:nth-child(1) { animation-delay: 0.03s; }
+        .location-card:nth-child(2) { animation-delay: 0.06s; }
+        .location-card:nth-child(3) { animation-delay: 0.09s; }
+        .location-card:nth-child(4) { animation-delay: 0.12s; }
+        .location-card:nth-child(5) { animation-delay: 0.15s; }
+        .location-card:nth-child(6) { animation-delay: 0.18s; }
+        .location-card:nth-child(7) { animation-delay: 0.21s; }
+        .location-card:nth-child(8) { animation-delay: 0.24s; }
+        .location-card:nth-child(9) { animation-delay: 0.27s; }
+        .location-card:nth-child(10) { animation-delay: 0.3s; }
+        .location-card:nth-child(11) { animation-delay: 0.33s; }
+        .location-card:hover { transform: translateY(-4px) scale(1.01); border-color: #ff0000; box-shadow: 0 0 15px rgba(139, 0, 0, 0.4); }
+        .location-icon { font-size: 2rem; margin-bottom: 0.4rem; transition: transform 0.2s, filter 0.2s; }
+        .location-card:hover .location-icon { transform: scale(1.1); filter: drop-shadow(0 0 5px #ff0000); }
+        .location-card h3 { font-family: 'Special Elite', cursive; color: #cc6666; font-size: 1rem; margin-bottom: 0.3rem; }
+        .location-card p { color: #d1c2a8; font-size: 0.75rem; line-height: 1.4; }
+        .location-game { display: inline-block; margin-top: 0.4rem; padding: 0.15rem 0.5rem; border-radius: 20px; font-size: 0.6rem; background: #1a0505; color: #ccaa77; border: 1px solid #5a1a1a; }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 768px) { .locations-grid { grid-template-columns: 1fr; } .location-card { padding: 0.6rem; } .location-icon { font-size: 1.6rem; } .location-card h3 { font-size: 0.9rem; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container header-flex">
+        <div class="logo"><span class="logo-text">UMBRELLA ARCHIVES</span><p>Resident Evil · Horror Never Dies</p></div>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Меню">☰</button>
+        <nav class="header-buttons" aria-label="Главное меню">
+            <button class="shop-link-btn" id="searchToggle" title="Поиск по локациям" aria-label="Открыть поиск"><i class="fas fa-search"></i></button>
+            <a href="index.html" class="shop-link-btn"><i class="fas fa-home"></i> Главная</a>
+            <a href="shop.html" class="shop-link-btn"><i class="fas fa-store"></i> Магазин</a>
+            <a href="chat.html" class="shop-link-btn"><i class="fas fa-comments"></i> Чат</a>
+            <span style="position:relative;display:inline-block;">
+                <button class="shop-link-btn" id="moreBtn" aria-label="Дополнительные разделы"><i class="fas fa-ellipsis-h"></i> Ещё</button>
+                <div id="moreDropdown" style="display:none;position:absolute;top:100%;right:0;margin-top:4px;background:#0a0202;border:1px solid #8b0000;border-radius:12px;padding:0.4rem;z-index:200;min-width:160px;box-shadow:0 5px 20px rgba(0,0,0,0.8);">
+                    <a href="library.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-flask"></i> Вирусы</a>
+                    <a href="locations.html" class="shop-link-btn" aria-current="page" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-map"></i> Локации</a>
+                    <a href="virus-creator.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-dna"></i> Конструктор</a>
+                    <a href="zombie-shooter.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-gun"></i> Тир</a>
+                    <a href="guide.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-compass"></i> Гайд</a>
+                </div>
+            </span>
+            <span id="authContainer"></span>
+        </nav>
+    </div>
+    <div class="container" id="searchBar" style="display:none;padding-top:0.5rem;" role="search">
+        <div style="display:flex;gap:0.5rem;align-items:center;">
+            <input type="text" id="searchInput" placeholder="Поиск по локациям..." aria-label="Поиск локаций" style="flex:1;background:#1a0505;border:1px solid #8b0000;border-radius:20px;padding:0.5rem 1rem;color:#e5d9c6;font-size:0.8rem;">
+            <button class="shop-link-btn" id="searchClose" aria-label="Закрыть поиск" style="padding:0.4rem 0.8rem;"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="searchResults" style="margin-top:0.5rem;display:none;background:rgba(0,0,0,0.8);border:1px solid #5a1a1a;border-radius:12px;padding:0.5rem;max-height:300px;overflow-y:auto;"></div>
+    </div>
+</header>
+
+<main>
+<div class="container">
+    <section class="locations-header">
+        <h1><i class="fas fa-map-marked-alt"></i> Галерея локаций</h1>
+        <p>Места, где разворачивался кошмар Resident Evil</p>
+    </section>
+
+    <div class="locations-grid">
+        <article class="location-card"><h2>Экспресс «Эклиптика»</h2><img src="images/tra.jpg" alt="Экспресс Эклиптика — поезд из Resident Evil 0" class="char-image" loading="lazy" width="400" height="400"><span class="location-game">RE0</span></article>
+        <article class="location-card"><h2>Особняк Арклей</h2><img src="images/spen.jpg" alt="Особняк Арклей — культовое место из Resident Evil 1" class="char-image" loading="lazy" width="400" height="400"><span class="location-game">RE1 / Remake</span></article>
+        <article class="location-card"><h2>Полицейский участок</h2><img src="images/polic.jpg" alt="Полицейский участок RPD из Resident Evil 2" class="char-image" loading="lazy" width="400" height="400"><span class="location-game">RE2 / Remake</span></article>
+        <article class="location-card"><h2>Лаборатория Nest</h2><img src="images/labora.jpg" alt="Подземная лаборатория Nest из RE2 Remake" class="char-image" loading="lazy" width="400" height="400"><span class="location-game">RE2 Remake</span></article>
+        <article class="location-card"><h2>Больница Раккун-Сити</h2><img src="images/hospital.jpg" alt="Больница Раккун-Сити из Resident Evil 3" class="char-image" loading="lazy" width="400" height="400"><span class="location-game">RE3 / Remake</span></article>
+        <article class="location-card"><h2>Церковь в деревне</h2><img src="images/church1.jpg" alt="Церковь в испанской деревне из Resident Evil 4" class="char-image" loading="lazy" width="400" height="400"><span class="location-game">RE4 / Remake</span></article>
+        <article class="location-card"><h2>Киджуджу, Африка</h2><img src="images/africa.jpg" alt="Регион Киджуджу в Африке из Resident Evil 5" class="char-image" loading="lazy" width="400" height="400"><span class="location-game">RE5</span></article>
+        <article class="location-card"><h2>Корабль «Королева Зенобия»</h2><img src="images/ship2.jpg" alt="Корабль Королева Зенобия из Resident Evil Revelations" class="char-image" loading="lazy" width="400" height="400"><span class="location-game">Revelations</span></article>
+        <article class="location-card"><h2>Дом Бейкеров</h2><img src="images/baker1.jpg" alt="Дом семьи Бейкеров из Resident Evil 7 Biohazard" class="char-image" loading="lazy" width="400" height="400"><span class="location-game">RE7 Biohazard</span></article>
+        <article class="location-card"><h2>Замок Димитреску</h2><img src="images/castle.jpg" alt="Замок Димитреску из Resident Evil Village" class="char-image" loading="lazy" width="400" height="400"><span class="location-game">RE Village</span></article>
+        <article class="location-card"><h2>Фабрика Хайзенберга</h2><img src="images/fabr.jpg" alt="Фабрика Карла Хайзенберга из Resident Evil Village" class="char-image" loading="lazy" width="400" height="400"><span class="location-game">RE Village</span></article>
+    </div>
+</div>
+</main>
+
+<footer>
+    <p>Resident Evil Fan Archive | <a href="privacy.html" style="color:#5a3a3a;font-size:0.6rem;">Политика конфиденциальности</a></p>
+</footer>
+
+<script src="auth.js" defer></script>
+<script src="locations-script.js" defer></script>
+<script src="blood-drops.js" defer></script>
+<!-- Мобильное меню -->
+<div class="mobile-menu-overlay" id="mobileOverlay"></div>
+<div class="mobile-menu" id="mobileMenu">
+    <button class="close-btn" id="closeMobileMenu">&times;</button>
+    <a href="index.html">🏠 Главная</a>
+    <a href="shop.html">🛒 Магазин</a>
+    <a href="chat.html">💬 Чат</a>
+    <a href="library.html">🧪 Вирусы</a>
+    <a href="locations.html">📍 Локации</a>
+    <a href="virus-creator.html">🧬 Конструктор</a>
+    <a href="zombie-shooter.html">🎯 Тир</a>
+    <a href="guide.html">🧭 Гайд</a>
+    <div class="mobile-auth-container" id="mobileAuthContainer">
+        <a href="login.html">👤 Войти</a>
+    </div>
+</div>
+<script>
+(function() {
+    var hamburgerBtn = document.getElementById('hamburgerBtn');
+    var mobileMenu = document.getElementById('mobileMenu');
+    var mobileOverlay = document.getElementById('mobileOverlay');
+    var closeBtn = document.getElementById('closeMobileMenu');
+    
+    function openMenu() {
+        mobileMenu.classList.add('active');
+        mobileOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeMenu() {
+        mobileMenu.classList.remove('active');
+        mobileOverlay.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', openMenu);
+    if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+    if (mobileOverlay) mobileOverlay.addEventListener('click', closeMenu);
+})();
+</script>
+</body>
+</html>

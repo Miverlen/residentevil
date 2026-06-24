@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Чат выживших Resident Evil — Общение фанатов | Umbrella Archives</title>
+    <meta name="description" content="Чат для фанатов Resident Evil: общий чат, личные сообщения и групповые обсуждения. Общайтесь с выжившими из вселенной RE.">
+    <meta name="keywords" content="чат Resident Evil, общение фанатов RE, групповой чат, личные сообщения, Umbrella Archives">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .chat-layout { display: flex; gap: 0.5rem; max-width: 1000px; margin: 0 auto; padding: 0.5rem; height: calc(100vh - 150px); }
+        .chat-sidebar { width: 260px; min-width: 200px; background: rgba(0,0,0,0.6); border: 1px solid #5a1a1a; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; }
+        .chat-sidebar-header { padding: 0.6rem; border-bottom: 1px solid #3a0a0a; text-align: center; }
+        .chat-sidebar-header h2 { font-family: 'Special Elite', cursive; color: #8b0000; font-size: 0.9rem; margin-bottom: 0.3rem; }
+        .chat-list { flex: 1; overflow-y: auto; padding: 0.3rem; }
+        .chat-list-item { padding: 0.5rem; border-radius: 10px; cursor: pointer; margin-bottom: 0.2rem; border: 1px solid transparent; transition: 0.2s; display: flex; align-items: center; gap: 0.4rem; color: #ccaa77; font-size: 0.7rem; }
+        .chat-list-item:hover { background: rgba(139,0,0,0.2); border-color: #3a0a0a; }
+        .chat-list-item.active { background: rgba(139,0,0,0.4); border-color: #8b0000; color: #ff6666; }
+        .chat-list-item .icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; flex-shrink: 0; }
+        .chat-sidebar-buttons { padding: 0.4rem; border-top: 1px solid #3a0a0a; display: flex; gap: 0.3rem; }
+        .chat-sidebar-buttons button { flex: 1; background: #1a0505; border: 1px solid #5a1a1a; border-radius: 20px; padding: 0.3rem; color: #ccaa77; cursor: pointer; font-size: 0.6rem; transition: 0.2s; }
+        .chat-sidebar-buttons button:hover { background: #8b0000; color: white; }
+        
+        .chat-main { flex: 1; background: rgba(0,0,0,0.5); border: 1px solid #5a1a1a; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; }
+        .chat-main-header { padding: 0.6rem; border-bottom: 1px solid #3a0a0a; text-align: center; }
+        .chat-main-header h2 { font-family: 'Special Elite', cursive; color: #cc3333; font-size: 0.9rem; }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 0.8rem; display: flex; flex-direction: column; gap: 0.5rem; }
+        .chat-msg { display: flex; gap: 0.4rem; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .chat-msg img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1px solid #8b0000; flex-shrink: 0; }
+        .chat-msg-content { background: rgba(0,0,0,0.4); border-radius: 10px; padding: 0.3rem 0.5rem; max-width: 75%; }
+        .chat-msg-author { font-size: 0.6rem; color: #cc6666; font-weight: 600; }
+        .chat-msg-text { font-size: 0.75rem; color: #ccaa99; word-break: break-word; margin-top: 0.1rem; }
+        .chat-msg-time { font-size: 0.5rem; color: #5a3a3a; margin-top: 0.1rem; }
+        .chat-input-area { padding: 0.5rem; border-top: 1px solid #3a0a0a; display: flex; gap: 0.5rem; }
+        .chat-input-area input { flex: 1; background: #1a0505; border: 1px solid #5a1a1a; border-radius: 20px; padding: 0.5rem 0.8rem; color: #e5d9c6; font-size: 0.8rem; font-family: 'Inter', sans-serif; }
+        .chat-input-area input:focus { outline: none; border-color: #ff0000; }
+        .chat-input-area button { background: #8b0000; border: none; padding: 0.4rem 0.8rem; border-radius: 20px; color: white; cursor: pointer; font-size: 0.8rem; }
+        .chat-msg-delete { background: none; border: none; color: #5a1a1a; cursor: pointer; font-size: 0.5rem; padding: 0; margin-left: 0.3rem; }
+        .chat-msg-delete:hover { color: #ff3333; }
+        .chat-login-hint { text-align: center; padding: 1rem; color: #5a3a3a; font-size: 0.7rem; }
+        .chat-login-hint a { color: #cc6666; }
+        
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-overlay.active { display: flex; }
+        .modal-box { background: linear-gradient(135deg, #1a0a0a, #0a0303); border: 2px solid #8b0000; border-radius: 20px; padding: 1rem; width: 90%; max-width: 380px; }
+        .modal-box h3 { color: #cc3333; font-family: 'Special Elite', cursive; font-size: 1rem; text-align: center; margin-bottom: 0.8rem; }
+        .modal-box input { width: 100%; background: #1a0505; border: 1px solid #5a1a1a; border-radius: 10px; padding: 0.5rem; color: #e5d9c6; font-size: 0.8rem; margin-bottom: 0.5rem; }
+        .modal-box button { width: 100%; background: #8b0000; border: none; padding: 0.5rem; border-radius: 20px; color: white; cursor: pointer; font-size: 0.8rem; margin-top: 0.3rem; }
+        .modal-box .cancel-btn { background: #2a0505; border: 1px solid #5a1a1a; color: #ccaa77; }
+        
+        @media (max-width: 700px) {
+            .chat-layout { flex-direction: column; height: calc(100vh - 130px); }
+            .chat-sidebar { width: 100%; min-width: auto; max-height: 120px; }
+            .chat-list { display: flex; overflow-x: auto; gap: 0.3rem; }
+            .chat-list-item { white-space: nowrap; flex-shrink: 0; }
+            .chat-sidebar-buttons { flex-direction: row; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container header-flex">
+        <div class="logo"><span class="logo-text">UMBRELLA ARCHIVES</span><p>Resident Evil · Horror Never Dies</p></div>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Меню">☰</button>
+        <nav class="header-buttons" aria-label="Главное меню">
+            <a href="index.html" class="shop-link-btn"><i class="fas fa-home"></i> Главная</a>
+            <a href="shop.html" class="shop-link-btn"><i class="fas fa-store"></i> Магазин</a>
+            <a href="chat.html" class="shop-link-btn" aria-current="page"><i class="fas fa-comments"></i> Чат</a>
+            <span style="position:relative;display:inline-block;">
+                <button class="shop-link-btn" id="moreBtn" aria-label="Дополнительные разделы"><i class="fas fa-ellipsis-h"></i> Ещё</button>
+                <div id="moreDropdown" style="display:none;position:absolute;top:100%;right:0;margin-top:4px;background:#0a0202;border:1px solid #8b0000;border-radius:12px;padding:0.4rem;z-index:200;min-width:160px;box-shadow:0 5px 20px rgba(0,0,0,0.8);">
+                    <a href="library.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-flask"></i> Вирусы</a>
+                    <a href="locations.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-map"></i> Локации</a>
+                    <a href="virus-creator.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-dna"></i> Конструктор</a>
+                    <a href="zombie-shooter.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-gun"></i> Тир</a>
+                    <a href="guide.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-compass"></i> Гайд</a>
+                </div>
+            </span>
+            <span id="authContainer"></span>
+        </nav>
+    </div>
+</header>
+
+<main>
+<div class="chat-layout">
+    <aside class="chat-sidebar">
+        <div class="chat-sidebar-header">
+            <h2><i class="fas fa-comments"></i> ЧАТЫ</h2>
+        </div>
+        <div class="chat-list" id="chatList">
+            <div class="chat-list-item active" data-chat="general" data-type="general">
+                <span class="icon">🌍</span> Общий чат
+            </div>
+        </div>
+        <div class="chat-sidebar-buttons">
+            <button id="newGroupBtn"><i class="fas fa-users"></i> Группа</button>
+            <button id="newPrivateBtn"><i class="fas fa-user-plus"></i> Личный</button>
+        </div>
+    </aside>
+    
+    <section class="chat-main">
+        <div class="chat-main-header">
+            <h2 id="currentChatTitle">🌍 Общий чат</h2>
+        </div>
+        <div class="chat-messages" id="chatMessages" aria-live="polite">
+            <p style="color:#5a3a3a;font-size:0.7rem;text-align:center;padding:1rem;" id="chatLoadingMsg">Загрузка сообщений...</p>
+        </div>
+        <div class="chat-input-area" id="chatInputArea">
+            <input type="text" id="chatInput" placeholder="Введите сообщение..." maxlength="500" aria-label="Текст сообщения">
+            <button id="chatSendBtn"><i class="fas fa-paper-plane"></i></button>
+        </div>
+        <div class="chat-login-hint" id="chatLoginHint" style="display:none;">
+            <i class="fas fa-lock"></i> <a href="login.html">Войдите</a>, чтобы писать в чат
+        </div>
+    </section>
+</div>
+</main>
+
+<!-- Модалки -->
+<div class="modal-overlay" id="groupModal">
+    <div class="modal-box">
+        <h3><i class="fas fa-users"></i> Создать группу</h3>
+        <input type="text" id="groupNameInput" placeholder="Название группы" maxlength="50">
+        <button id="createGroupBtn">Создать</button>
+        <button class="cancel-btn" id="cancelGroupBtn">Отмена</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="privateModal">
+    <div class="modal-box">
+        <h3><i class="fas fa-user-plus"></i> Личный чат</h3>
+        <input type="text" id="privateEmailInput" placeholder="Email пользователя">
+        <button id="startPrivateBtn">Начать чат</button>
+        <button class="cancel-btn" id="cancelPrivateBtn">Отмена</button>
+    </div>
+</div>
+
+<footer>
+    <p>Resident Evil Fan Archive | <a href="privacy.html" style="color:#5a3a3a;font-size:0.6rem;">Политика конфиденциальности</a></p>
+</footer>
+
+<script src="auth.js" defer></script>
+<script>
+(function initChat() {
+    if (typeof currentUser === 'undefined') {
+        setTimeout(initChat, 100);
+        return;
+    }
+    
+    // ========== МЕНЮ ==========
+    var moreBtn = document.getElementById('moreBtn');
+    if (moreBtn) {
+        moreBtn.addEventListener('click', function(e) {
+            e.preventDefault(); e.stopPropagation();
+            var d = document.getElementById('moreDropdown');
+            if (d) d.style.display = d.style.display === 'none' ? 'block' : 'none';
+        });
+    }
+    document.addEventListener('click', function() {
+        var d = document.getElementById('moreDropdown');
+        if (d) d.style.display = 'none';
+    });
+    
+    // ========== ДАННЫЕ ЧАТОВ ==========
+    var generalMessages = JSON.parse(localStorage.getItem('umbrellaChat')) || [];
+    var privateChats = JSON.parse(localStorage.getItem('umbrellaPrivateChats')) || {};
+    var groupChats = JSON.parse(localStorage.getItem('umbrellaGroupChats')) || {};
+    
+    var currentChatType = 'general';
+    var currentChatId = 'general';
+    var currentChatName = '🌍 Общий чат';
+    
+    var chatMessages = document.getElementById('chatMessages');
+    var currentChatTitle = document.getElementById('currentChatTitle');
+    var chatLoadingMsg = document.getElementById('chatLoadingMsg');
+    var chatInputArea = document.getElementById('chatInputArea');
+    var chatLoginHint = document.getElementById('chatLoginHint');
+    var chatList = document.getElementById('chatList');
+    
+    // ========== ПОЛУЧЕНИЕ СООБЩЕНИЙ ТЕКУЩЕГО ЧАТА ==========
+    function getCurrentMessages() {
+        if (currentChatType === 'general') {
+            return generalMessages;
+        } else if (currentChatType === 'private') {
+            return (privateChats[currentChatId] && privateChats[currentChatId].messages) ? privateChats[currentChatId].messages : [];
+        } else if (currentChatType === 'group') {
+            return (groupChats[currentChatId] && groupChats[currentChatId].messages) ? groupChats[currentChatId].messages : [];
+        }
+        return [];
+    }
+    
+    // ========== СОХРАНЕНИЕ СООБЩЕНИЙ ==========
+    function saveCurrentMessages(msgs) {
+        if (currentChatType === 'general') {
+            generalMessages = msgs;
+            if (generalMessages.length > 200) generalMessages = generalMessages.slice(-200);
+            localStorage.setItem('umbrellaChat', JSON.stringify(generalMessages));
+        } else if (currentChatType === 'private') {
+            if (!privateChats[currentChatId]) privateChats[currentChatId] = { messages: [], participants: [] };
+            privateChats[currentChatId].messages = msgs;
+            if (privateChats[currentChatId].messages.length > 200) privateChats[currentChatId].messages = privateChats[currentChatId].messages.slice(-200);
+            localStorage.setItem('umbrellaPrivateChats', JSON.stringify(privateChats));
+        } else if (currentChatType === 'group') {
+            if (!groupChats[currentChatId]) groupChats[currentChatId] = { name: currentChatName, messages: [], members: [] };
+            groupChats[currentChatId].messages = msgs;
+            if (groupChats[currentChatId].messages.length > 200) groupChats[currentChatId].messages = groupChats[currentChatId].messages.slice(-200);
+            localStorage.setItem('umbrellaGroupChats', JSON.stringify(groupChats));
+        }
+    }
+    
+    // ========== ОТПРАВКА СООБЩЕНИЯ ==========
+    function sendMessage(text) {
+        if (!currentUser) return;
+        if (!text || text.trim().length === 0) return;
+        if (text.length > 500) return;
+        
+        var now = new Date();
+        var msg = {
+            text: text.trim(),
+            nickname: currentUser.nickname || 'Аноним',
+            avatar: currentUser.avatar || '',
+            levelName: currentUser.levelName || 'Выживший',
+            userEmail: currentUser.email,
+            time: now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
+            timestamp: now.getTime(),
+            id: 'msg_' + now.getTime() + '_' + Math.random().toString(36).substr(2, 5)
+        };
+        
+        var msgs = getCurrentMessages();
+        msgs.push(msg);
+        saveCurrentMessages(msgs);
+        
+        renderMessage(msg);
+    }
+    
+    // ========== УДАЛЕНИЕ СООБЩЕНИЯ ==========
+    function deleteMessage(msgId) {
+        if (!currentUser) return;
+        var msgs = getCurrentMessages();
+        var msg = msgs.find(function(m) { return m.id === msgId; });
+        if (!msg) return;
+        if (currentUser.email !== msg.userEmail && !currentUser.isAdmin) return;
+        
+        msgs = msgs.filter(function(m) { return m.id !== msgId; });
+        saveCurrentMessages(msgs);
+        
+        var msgDiv = document.querySelector('[data-msg-id="' + msgId + '"]');
+        if (msgDiv) msgDiv.remove();
+    }
+    
+    // ========== РЕНДЕР СООБЩЕНИЯ ==========
+    function renderMessage(msg) {
+        if (chatLoadingMsg) chatLoadingMsg.style.display = 'none';
+        
+        var msgDiv = document.createElement('div');
+        msgDiv.className = 'chat-msg';
+        msgDiv.setAttribute('data-msg-id', msg.id || '');
+        
+        if (msg.avatar) {
+            var img = document.createElement('img');
+            img.src = msg.avatar;
+            img.alt = '';
+            img.onerror = function() { this.style.display = 'none'; };
+            msgDiv.appendChild(img);
+        } else {
+            var icon = document.createElement('i');
+            icon.className = 'fas fa-user-circle';
+            icon.style.cssText = 'font-size:28px;color:#8b5a3a;flex-shrink:0;';
+            msgDiv.appendChild(icon);
+        }
+        
+        var content = document.createElement('div');
+        content.className = 'chat-msg-content';
+        
+        var author = document.createElement('div');
+        author.className = 'chat-msg-author';
+        author.textContent = (msg.nickname || 'Аноним') + ' [' + (msg.levelName || 'Выживший') + ']';
+        content.appendChild(author);
+        
+        var text = document.createElement('div');
+        text.className = 'chat-msg-text';
+        text.textContent = msg.text;
+        content.appendChild(text);
+        
+        var time = document.createElement('div');
+        time.className = 'chat-msg-time';
+        time.textContent = msg.time || '';
+        
+        var canDelete = currentUser && (currentUser.email === msg.userEmail || currentUser.isAdmin);
+        if (canDelete && msg.id) {
+            var delBtn = document.createElement('button');
+            delBtn.className = 'chat-msg-delete';
+            delBtn.innerHTML = '<i class="fas fa-trash"></i>';
+            delBtn.title = 'Удалить сообщение';
+            delBtn.addEventListener('click', function() {
+                if (confirm('Удалить сообщение?')) {
+                    deleteMessage(msg.id);
+                }
+            });
+            time.appendChild(delBtn);
+        }
+        content.appendChild(time);
+        
+        msgDiv.appendChild(content);
+        chatMessages.appendChild(msgDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    
+    // ========== ЗАГРУЗКА ЧАТА ==========
+    function loadChat() {
+        while (chatMessages.firstChild) chatMessages.removeChild(chatMessages.firstChild);
+        
+        if (!currentUser) {
+            chatInputArea.style.display = 'none';
+            chatLoginHint.style.display = 'block';
+            var p = document.createElement('p');
+            p.style.cssText = 'color:#5a3a3a;font-size:0.7rem;text-align:center;padding:1rem;';
+            p.textContent = 'Войдите, чтобы видеть сообщения';
+            chatMessages.appendChild(p);
+            return;
+        }
+        
+        chatInputArea.style.display = 'flex';
+        chatLoginHint.style.display = 'none';
+        
+        var msgs = getCurrentMessages();
+        if (msgs.length === 0) {
+            chatLoadingMsg.style.display = 'block';
+        } else {
+            chatLoadingMsg.style.display = 'none';
+            msgs.forEach(function(msg) {
+                renderMessage(msg);
+            });
+        }
+    }
+    
+    // ========== ПЕРЕКЛЮЧЕНИЕ ЧАТА ==========
+    function switchChat(type, id, name) {
+        currentChatType = type;
+        currentChatId = id || 'general';
+        currentChatName = name;
+        
+        document.querySelectorAll('.chat-list-item').forEach(function(item) {
+            item.classList.remove('active');
+        });
+        var activeItem = document.querySelector('[data-chat="' + (id || 'general') + '"]');
+        if (activeItem) activeItem.classList.add('active');
+        
+        currentChatTitle.textContent = name;
+        loadChat();
+    }
+    
+    chatList.addEventListener('click', function(e) {
+        var item = e.target.closest('.chat-list-item');
+        if (!item) return;
+        var type = item.getAttribute('data-type');
+        var id = item.getAttribute('data-chat');
+        var name = item.textContent.trim();
+        switchChat(type, id, name);
+    });
+    
+    // ========== ОТПРАВКА ==========
+    document.getElementById('chatSendBtn').addEventListener('click', function() {
+        var input = document.getElementById('chatInput');
+        sendMessage(input.value);
+        input.value = '';
+    });
+    document.getElementById('chatInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            document.getElementById('chatSendBtn').click();
+        }
+    });
+    
+    // ========== СОЗДАНИЕ ГРУППЫ ==========
+    function addChatToList(type, id, name) {
+        var exists = document.querySelector('[data-chat="' + id + '"]');
+        if (exists) return;
+        
+        var item = document.createElement('div');
+        item.className = 'chat-list-item';
+        item.setAttribute('data-chat', id);
+        item.setAttribute('data-type', type);
+        item.innerHTML = '<span class="icon">' + (type === 'group' ? '👥' : '💬') + '</span> ' + name;
+        chatList.appendChild(item);
+    }
+    
+    document.getElementById('newGroupBtn').addEventListener('click', function() {
+        document.getElementById('groupModal').classList.add('active');
+    });
+    document.getElementById('cancelGroupBtn').addEventListener('click', function() {
+        document.getElementById('groupModal').classList.remove('active');
+    });
+    document.getElementById('createGroupBtn').addEventListener('click', function() {
+        var name = document.getElementById('groupNameInput').value.trim();
+        if (!name) return;
+        
+        var groupId = 'group_' + Date.now();
+        groupChats[groupId] = {
+            name: name,
+            messages: [],
+            members: currentUser ? [currentUser.email] : [],
+            createdBy: currentUser ? currentUser.email : ''
+        };
+        localStorage.setItem('umbrellaGroupChats', JSON.stringify(groupChats));
+        
+        addChatToList('group', groupId, '👥 ' + name);
+        document.getElementById('groupModal').classList.remove('active');
+        document.getElementById('groupNameInput').value = '';
+    });
+    
+    // ========== СОЗДАНИЕ ЛИЧНОГО ЧАТА ==========
+    document.getElementById('newPrivateBtn').addEventListener('click', function() {
+        document.getElementById('privateModal').classList.add('active');
+    });
+    document.getElementById('cancelPrivateBtn').addEventListener('click', function() {
+        document.getElementById('privateModal').classList.remove('active');
+    });
+    document.getElementById('startPrivateBtn').addEventListener('click', function() {
+        var email = document.getElementById('privateEmailInput').value.trim();
+        if (!email) return;
+        if (!currentUser) return;
+        
+        var sorted = [currentUser.email, email].sort();
+        var chatId = 'private_' + sorted[0].replace(/[.@]/g, '_') + '_' + sorted[1].replace(/[.@]/g, '_');
+        
+        if (!privateChats[chatId]) {
+            privateChats[chatId] = {
+                messages: [],
+                participants: [currentUser.email, email]
+            };
+            localStorage.setItem('umbrellaPrivateChats', JSON.stringify(privateChats));
+        }
+        
+        addChatToList('private', chatId, '💬 ' + email);
+        document.getElementById('privateModal').classList.remove('active');
+        document.getElementById('privateEmailInput').value = '';
+    });
+    
+    // ========== ЗАГРУЗКА СУЩЕСТВУЮЩИХ ГРУПП И ЛИЧНЫХ ЧАТОВ ==========
+    function loadExistingChats() {
+        // Группы
+        Object.keys(groupChats).forEach(function(groupId) {
+            var group = groupChats[groupId];
+            if (group.members && currentUser && group.members.indexOf(currentUser.email) !== -1) {
+                addChatToList('group', groupId, '👥 ' + group.name);
+            }
+        });
+        
+        // Личные чаты
+        Object.keys(privateChats).forEach(function(chatId) {
+            var chat = privateChats[chatId];
+            if (chat.participants && currentUser && chat.participants.indexOf(currentUser.email) !== -1) {
+                var otherUser = chat.participants.find(function(p) { return p !== currentUser.email; }) || 'Пользователь';
+                addChatToList('private', chatId, '💬 ' + otherUser);
+            }
+        });
+    }
+    
+    // ========== ПРОВЕРКА НОВЫХ СООБЩЕНИЙ (каждые 2 сек) ==========
+    setInterval(function() {
+        if (!currentUser) return;
+        var storedGeneral = JSON.parse(localStorage.getItem('umbrellaChat')) || [];
+        if (currentChatType === 'general' && storedGeneral.length !== generalMessages.length) {
+            generalMessages = storedGeneral;
+            loadChat();
+        }
+        
+        var storedPrivate = JSON.parse(localStorage.getItem('umbrellaPrivateChats')) || {};
+        if (currentChatType === 'private') {
+            var newMsgs = (storedPrivate[currentChatId] && storedPrivate[currentChatId].messages) ? storedPrivate[currentChatId].messages : [];
+            var currentMsgs = getCurrentMessages();
+            if (newMsgs.length !== currentMsgs.length) {
+                privateChats = storedPrivate;
+                loadChat();
+            }
+        }
+        
+        var storedGroups = JSON.parse(localStorage.getItem('umbrellaGroupChats')) || {};
+        if (currentChatType === 'group') {
+            var newMsgs = (storedGroups[currentChatId] && storedGroups[currentChatId].messages) ? storedGroups[currentChatId].messages : [];
+            var currentMsgs = getCurrentMessages();
+            if (newMsgs.length !== currentMsgs.length) {
+                groupChats = storedGroups;
+                loadChat();
+            }
+        }
+    }, 2000);
+    
+    // ========== СТАРТ ==========
+    if (currentUser) {
+        loadExistingChats();
+    }
+    loadChat();
+})();
+</script>
+<!-- Мобильное меню -->
+<div class="mobile-menu-overlay" id="mobileOverlay"></div>
+<div class="mobile-menu" id="mobileMenu">
+    <button class="close-btn" id="closeMobileMenu">&times;</button>
+    <a href="index.html">🏠 Главная</a>
+    <a href="shop.html">🛒 Магазин</a>
+    <a href="chat.html">💬 Чат</a>
+    <a href="library.html">🧪 Вирусы</a>
+    <a href="locations.html">📍 Локации</a>
+    <a href="virus-creator.html">🧬 Конструктор</a>
+    <a href="zombie-shooter.html">🎯 Тир</a>
+    <a href="guide.html">🧭 Гайд</a>
+    <div class="mobile-auth-container" id="mobileAuthContainer">
+        <a href="login.html">👤 Войти</a>
+    </div>
+</div>
+<script>
+(function() {
+    var hamburgerBtn = document.getElementById('hamburgerBtn');
+    var mobileMenu = document.getElementById('mobileMenu');
+    var mobileOverlay = document.getElementById('mobileOverlay');
+    var closeBtn = document.getElementById('closeMobileMenu');
+    
+    function openMenu() {
+        mobileMenu.classList.add('active');
+        mobileOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeMenu() {
+        mobileMenu.classList.remove('active');
+        mobileOverlay.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', openMenu);
+    if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+    if (mobileOverlay) mobileOverlay.addEventListener('click', closeMenu);
+})();
+</script>
+</body>
+</html>

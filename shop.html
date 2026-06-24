@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Магазин Resident Evil — Игры, фигурки, мерч S.T.A.R.S. | Umbrella Archives</title>
+    <meta name="description" content="Официальный магазин Resident Evil: лицензионные игры от RE0 до RE9, коллекционные фигурки Криса, Леона, Альсины Димитреску, эксклюзивный мерч Umbrella. Бесплатная доставка от 3000₽.">
+    <meta name="keywords" content="купить Resident Evil, магазин RE, фигурки Resident Evil, игры Resident Evil купить, мерч Umbrella, S.T.A.R.S., Крис Редфилд фигурка, Леон Кеннеди фигурка, Альсина Димитреску">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .shop-header { text-align: center; padding: 1rem; background: linear-gradient(135deg, #1a0505, #0a0202); border-radius: 30px; margin-bottom: 1rem; border: 1px solid #8b0000; }
+        .shop-header h1 { font-family: 'Special Elite', cursive; font-size: clamp(1.5rem, 5vw, 2rem); color: #8b0000; text-shadow: 0 0 10px rgba(139,0,0,0.5); }
+        .shop-header p { color: #ccaa77; }
+        .shop-flex { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
+        .shop-section { flex: 1; min-width: 260px; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); border: 1px solid #5a1a1a; border-radius: 20px; padding: 1rem; }
+        .shop-section h3 { font-family: 'Special Elite', cursive; color: #cc3333; font-size: 1.2rem; margin-bottom: 0.8rem; text-align: center; border-bottom: 1px solid #8b0000; padding-bottom: 0.4rem; }
+        .merch-grid { display: grid; gap: 0.6rem; max-height: 350px; overflow-y: auto; padding-right: 5px; }
+        .merch-grid.small-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+        .merch-grid::-webkit-scrollbar { width: 6px; }
+        .merch-grid::-webkit-scrollbar-track { background: #1a0505; border-radius: 10px; }
+        .merch-grid::-webkit-scrollbar-thumb { background: #8b0000; border-radius: 10px; }
+        .merch-grid { scrollbar-width: thin; scrollbar-color: #8b0000 #1a0505; }
+        .merch-item { background: rgba(0,0,0,0.5); border: 1px solid #3a0a0a; border-radius: 12px; padding: 0.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; transition: 0.2s; }
+        .merch-item:hover { transform: translateX(4px); border-color: #ff3333; box-shadow: 0 0 10px rgba(255,0,0,0.3); }
+        .price { font-weight: 800; color: #ff6666; font-size: 0.9rem; }
+        .buy-btn { background: #8b0000; border: none; padding: 4px 10px; color: #f2e0c2; border-radius: 40px; cursor: pointer; font-weight: bold; font-size: 0.75rem; transition: 0.2s; }
+        .buy-btn:hover { background: #cc0000; transform: scale(1.03); }
+        .quantity-btn { background: #8b0000; border: none; width: 24px; height: 24px; border-radius: 50%; color: white; font-weight: bold; cursor: pointer; font-size: 0.9rem; transition: 0.2s; margin: 0 3px; }
+        .quantity-btn:hover { background: #cc0000; }
+        .cart-item-quantity { display: inline-flex; align-items: center; gap: 5px; background: #1a0505; padding: 2px 6px; border-radius: 30px; border: 1px solid #5a1a1a; }
+        .cart-item-quantity span { min-width: 25px; text-align: center; font-weight: bold; color: #ff6666; }
+        .cart-icon { position: fixed; bottom: 20px; right: 20px; background: linear-gradient(135deg, #8b0000, #cc0000); width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 0 15px rgba(139,0,0,0.5); transition: 0.2s; z-index: 100; border: 1px solid #ff6666; }
+        .cart-icon:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(255,0,0,0.7); }
+        .cart-icon i { font-size: 1.6rem; color: white; }
+        .cart-count { position: absolute; top: -5px; right: -5px; background: #ffd966; color: #1a0a07; border-radius: 50%; width: 22px; height: 22px; font-size: 0.65rem; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        .cart-modal, .order-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 1000; justify-content: center; align-items: center; }
+        .cart-modal.active, .order-modal.active { display: flex; }
+        .cart-modal-content, .order-modal-content { background: linear-gradient(135deg, #1a0a0a, #0a0303); border: 2px solid #8b0000; border-radius: 20px; width: 90%; max-width: 450px; max-height: 80vh; overflow-y: auto; padding: 1rem; }
+        .cart-modal-header, .order-modal-header { display: flex; justify-content: space-between; border-bottom: 1px solid #8b0000; padding-bottom: 0.4rem; margin-bottom: 0.6rem; }
+        .cart-modal-header h3, .order-modal-header h3 { color: #cc3333; font-family: 'Special Elite', cursive; font-size: 1.2rem; }
+        .close-cart, .close-order { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: #c95a42; }
+        .cart-items-list { list-style: none; margin-bottom: 0.6rem; }
+        .cart-items-list li { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid #3a0a0a; color: #e5d9c6; font-size: 0.75rem; flex-wrap: wrap; gap: 8px; }
+        .remove-item { background: #5a1a1a; border: none; color: white; padding: 2px 8px; border-radius: 20px; cursor: pointer; font-size: 0.6rem; }
+        .checkout-btn { background: #8b0000; width: 100%; padding: 0.5rem; border: none; border-radius: 40px; color: white; font-weight: bold; cursor: pointer; margin-top: 0.6rem; }
+        .empty-cart { text-align: center; color: #a6845e; padding: 0.8rem; font-size: 0.8rem; }
+        .order-form { display: flex; flex-direction: column; gap: 0.6rem; }
+        .order-form input, .order-form textarea { background: #1a0505; border: 1px solid #8b0000; border-radius: 12px; padding: 0.5rem; color: #e5d9c6; font-size: 0.8rem; }
+        .order-form input::placeholder, .order-form textarea::placeholder { color: #8b5a3a; }
+        .submit-order-btn { background: #2a7a3b; width: 100%; padding: 0.5rem; border: none; border-radius: 40px; color: white; font-weight: bold; cursor: pointer; }
+        .delivery-note { text-align: center; margin-top: 1rem; padding: 0.5rem; background: #1a0505; border-radius: 20px; border: 1px solid #5a1a1a; color: #ccaa77; font-size: 0.7rem; }
+        .shop-reviews-section { margin: 2rem 0; background: rgba(0,0,0,0.4); border: 1px solid #5a1a1a; border-radius: 20px; padding: 1.5rem; }
+        .shop-reviews-section h2 { font-family: 'Special Elite', cursive; color: #cc3333; font-size: 1.3rem; margin-bottom: 1rem; border-left: 4px solid #ff0000; padding-left: 1rem; }
+        .review-card { background: rgba(0,0,0,0.3); border: 1px solid #3a0a0a; border-radius: 12px; padding: 0.8rem; margin-bottom: 0.6rem; }
+        .review-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem; flex-wrap: wrap; gap: 0.5rem; }
+        .review-author { display: flex; align-items: center; gap: 0.4rem; color: #cc6666; font-size: 0.75rem; font-weight: 600; }
+        .review-author img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 1px solid #8b0000; }
+        .review-date { color: #5a3a3a; font-size: 0.6rem; }
+        .review-text { color: #ccaa99; font-size: 0.75rem; line-height: 1.4; }
+        .review-rating { color: #ffaa33; font-size: 0.7rem; }
+        .review-product { color: #8b5a3a; font-size: 0.65rem; }
+        .review-form { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; padding: 1rem; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid #3a0a0a; }
+        .review-form textarea { width: 100%; background: #1a0505; border: 1px solid #5a1a1a; border-radius: 10px; padding: 0.5rem; color: #e5d9c6; font-size: 0.75rem; font-family: 'Inter', sans-serif; resize: vertical; min-height: 60px; }
+        .review-form textarea:focus { outline: none; border-color: #ff0000; }
+        .review-form-row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+        .review-form select { background: #1a0505; border: 1px solid #5a1a1a; border-radius: 10px; padding: 0.4rem 0.6rem; color: #e5d9c6; font-size: 0.7rem; }
+        .review-submit { background: #8b0000; border: none; padding: 0.4rem 1rem; border-radius: 20px; color: white; cursor: pointer; font-size: 0.7rem; }
+        .review-submit:hover { background: #cc0000; }
+        .review-login-hint { color: #5a3a3a; font-size: 0.65rem; text-align: center; }
+        .review-delete { background: none; border: none; color: #5a1a1a; cursor: pointer; font-size: 0.6rem; }
+        .review-delete:hover { color: #ff3333; }
+        @media (max-width: 700px) { .merch-item { flex-direction: column; text-align: center; } .merch-grid.small-grid { grid-template-columns: 1fr; } .cart-icon { width: 50px; height: 50px; bottom: 15px; right: 15px; } .cart-icon i { font-size: 1.4rem; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container header-flex">
+        <div class="logo"><span class="logo-text">UMBRELLA ARCHIVES</span><p>Resident Evil · Horror Never Dies</p></div>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Меню">☰</button>
+        <nav class="header-buttons" aria-label="Главное меню">
+            <button class="shop-link-btn" id="searchToggle" title="Поиск по товарам" aria-label="Открыть поиск"><i class="fas fa-search"></i></button>
+            <a href="index.html" class="shop-link-btn"><i class="fas fa-home"></i> Главная</a>
+            <a href="shop.html" class="shop-link-btn" aria-current="page"><i class="fas fa-store"></i> Магазин</a>
+            <a href="chat.html" class="shop-link-btn"><i class="fas fa-comments"></i> Чат</a>
+            <span style="position:relative;display:inline-block;">
+                <button class="shop-link-btn" id="moreBtn" aria-label="Дополнительные разделы"><i class="fas fa-ellipsis-h"></i> Ещё</button>
+                <div id="moreDropdown" style="display:none;position:absolute;top:100%;right:0;margin-top:4px;background:#0a0202;border:1px solid #8b0000;border-radius:12px;padding:0.4rem;z-index:200;min-width:160px;box-shadow:0 5px 20px rgba(0,0,0,0.8);">
+                    <a href="library.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-flask"></i> Вирусы</a>
+                    <a href="locations.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-map"></i> Локации</a>
+                    <a href="virus-creator.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-dna"></i> Конструктор</a>
+                    <a href="zombie-shooter.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-gun"></i> Тир</a>
+                    <a href="guide.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-compass"></i> Гайд</a>
+                </div>
+            </span>
+            <span id="authContainer"></span>
+        </nav>
+    </div>
+    <div class="container" id="searchBar" style="display:none;padding-top:0.5rem;" role="search">
+        <div style="display:flex;gap:0.5rem;align-items:center;">
+            <input type="text" id="searchInput" placeholder="Поиск по товарам..." aria-label="Поиск товаров" style="flex:1;background:#1a0505;border:1px solid #8b0000;border-radius:20px;padding:0.5rem 1rem;color:#e5d9c6;font-size:0.8rem;">
+            <button class="shop-link-btn" id="searchClose" aria-label="Закрыть поиск" style="padding:0.4rem 0.8rem;"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="searchResults" style="margin-top:0.5rem;display:none;background:rgba(0,0,0,0.8);border:1px solid #5a1a1a;border-radius:12px;padding:0.5rem;max-height:300px;overflow-y:auto;"></div>
+    </div>
+</header>
+
+<main>
+<div class="container">
+    <section class="shop-header">
+        <h1><i class="fas fa-store"></i> S.T.A.R.S. АРСЕНАЛ</h1>
+        <p>Лицензионные игры, фигурки и эксклюзивный мерч</p>
+    </section>
+    
+    <div class="shop-flex">
+        <article class="shop-section">
+            <h2>🎮 ИГРЫ</h2>
+            <div class="merch-grid">
+                <div class="merch-item">RE 1 Remaster <span class="price">1199₽</span><button class="buy-btn" data-name="RE 1 Remaster" data-price="1199" aria-label="Купить RE 1 Remaster за 1199 рублей">Купить</button></div>
+                <div class="merch-item">RE 2 Remake <span class="price">1999₽</span><button class="buy-btn" data-name="RE 2 Remake" data-price="1999" aria-label="Купить RE 2 Remake за 1999 рублей">Купить</button></div>
+                <div class="merch-item">RE 3 Remake <span class="price">1799₽</span><button class="buy-btn" data-name="RE 3 Remake" data-price="1799" aria-label="Купить RE 3 Remake за 1799 рублей">Купить</button></div>
+                <div class="merch-item">RE 4 Remake <span class="price">2499₽</span><button class="buy-btn" data-name="RE 4 Remake" data-price="2499" aria-label="Купить RE 4 Remake за 2499 рублей">Купить</button></div>
+                <div class="merch-item">RE 5 Gold <span class="price">999₽</span><button class="buy-btn" data-name="RE 5 Gold" data-price="999" aria-label="Купить RE 5 Gold за 999 рублей">Купить</button></div>
+                <div class="merch-item">RE 6 Complete <span class="price">999₽</span><button class="buy-btn" data-name="RE 6 Complete" data-price="999" aria-label="Купить RE 6 Complete за 999 рублей">Купить</button></div>
+                <div class="merch-item">RE 7 Gold <span class="price">1299₽</span><button class="buy-btn" data-name="RE 7 Gold" data-price="1299" aria-label="Купить RE 7 Gold за 1299 рублей">Купить</button></div>
+                <div class="merch-item">RE Village <span class="price">1999₽</span><button class="buy-btn" data-name="RE Village" data-price="1999" aria-label="Купить RE Village за 1999 рублей">Купить</button></div>
+                <div class="merch-item">RE 9 Предзаказ <span class="price">2999₽</span><button class="buy-btn" data-name="RE 9 Предзаказ" data-price="2999" aria-label="Предзаказ RE 9 за 2999 рублей">Предзаказ</button></div>
+            </div>
+        </article>
+        
+        <article class="shop-section">
+            <h2>👤 ФИГУРКИ</h2>
+            <div class="merch-grid small-grid">
+                <div class="merch-item">Крис Редфилд <span class="price">3450₽</span><button class="buy-btn" data-name="Крис Редфилд" data-price="3450" aria-label="Купить фигурку Криса Редфилда за 3450 рублей">Купить</button></div>
+                <div class="merch-item">Леон Кеннеди <span class="price">3590₽</span><button class="buy-btn" data-name="Леон Кеннеди" data-price="3590" aria-label="Купить фигурку Леона Кеннеди за 3590 рублей">Купить</button></div>
+                <div class="merch-item">Джилл Валентайн <span class="price">3490₽</span><button class="buy-btn" data-name="Джилл Валентайн" data-price="3490" aria-label="Купить фигурку Джилл Валентайн за 3490 рублей">Купить</button></div>
+                <div class="merch-item">Шева Аломар <span class="price">2990₽</span><button class="buy-btn" data-name="Шева Аломар" data-price="2990" aria-label="Купить фигурку Шевы Аломар за 2990 рублей">Купить</button></div>
+                <div class="merch-item">Альсина Димитреску <span class="price">5990₽</span><button class="buy-btn" data-name="Альсина Димитреску" data-price="5990" aria-label="Купить фигурку Альсины Димитреску за 5990 рублей">Купить</button></div>
+                <div class="merch-item">Роза Винтерс <span class="price">2790₽</span><button class="buy-btn" data-name="Роза Винтерс" data-price="2790" aria-label="Купить фигурку Розы Винтерс за 2790 рублей">Купить</button></div>
+                <div class="merch-item">Ада Вонг <span class="price">3690₽</span><button class="buy-btn" data-name="Ада Вонг" data-price="3690" aria-label="Купить фигурку Ады Вонг за 3690 рублей">Купить</button></div>
+                <div class="merch-item">Клэр Редфилд <span class="price">3250₽</span><button class="buy-btn" data-name="Клэр Редфилд" data-price="3250" aria-label="Купить фигурку Клэр Редфилд за 3250 рублей">Купить</button></div>
+            </div>
+        </article>
+        
+        <article class="shop-section">
+            <h2>👕 ПРОЧИЙ МЕРЧ</h2>
+            <div class="merch-grid">
+                <div class="merch-item">Футболка S.T.A.R.S. <span class="price">1990₽</span><button class="buy-btn" data-name="Футболка S.T.A.R.S." data-price="1990" aria-label="Купить футболку S.T.A.R.S. за 1990 рублей">Купить</button></div>
+                <div class="merch-item">Кружка Umbrella <span class="price">890₽</span><button class="buy-btn" data-name="Кружка Umbrella" data-price="890" aria-label="Купить кружку Umbrella за 890 рублей">Купить</button></div>
+                <div class="merch-item">Зонт Umbrella <span class="price">2490₽</span><button class="buy-btn" data-name="Зонт Umbrella" data-price="2490" aria-label="Купить зонт Umbrella за 2490 рублей">Купить</button></div>
+                <div class="merch-item">Постер "Особняк" <span class="price">1250₽</span><button class="buy-btn" data-name="Постер Особняк" data-price="1250" aria-label="Купить постер Особняк за 1250 рублей">Купить</button></div>
+                <div class="merch-item">Брелок Тиран <span class="price">590₽</span><button class="buy-btn" data-name="Брелок Тиран" data-price="590" aria-label="Купить брелок Тиран за 590 рублей">Купить</button></div>
+            </div>
+        </article>
+    </div>
+    
+    <div class="delivery-note"><i class="fas fa-truck"></i> Бесплатная доставка от 3000₽ | Все товары лицензионны</div>
+    
+    <section class="shop-reviews-section" aria-labelledby="shop-reviews-heading">
+        <h2 id="shop-reviews-heading"><i class="fas fa-star"></i> Отзывы о товарах</h2>
+        <div id="shopReviewsList"></div>
+        <p class="review-login-hint" id="shopReviewLoginHint" style="display:none;"><i class="fas fa-lock"></i> <a href="login.html" style="color:#cc6666;">Войдите</a>, чтобы оставить отзыв</p>
+        <div class="review-form" id="shopReviewForm" style="display:none;">
+            <select id="shopReviewProduct" aria-label="Выберите товар для отзыва" style="width:100%;background:#1a0505;border:1px solid #5a1a1a;border-radius:10px;padding:0.4rem;color:#e5d9c6;font-size:0.7rem;margin-bottom:0.3rem;"><option value="">Выберите товар</option></select>
+            <textarea id="shopReviewText" placeholder="Опишите впечатления о товаре..." maxlength="500" aria-label="Текст отзыва"></textarea>
+            <div class="review-form-row">
+                <select id="shopReviewRating" aria-label="Оценка товара"><option value="5">⭐⭐⭐⭐⭐</option><option value="4">⭐⭐⭐⭐</option><option value="3">⭐⭐⭐</option><option value="2">⭐⭐</option><option value="1">⭐</option></select>
+                <button class="review-submit" id="submitShopReviewBtn"><i class="fas fa-paper-plane"></i> Отправить</button>
+            </div>
+        </div>
+    </section>
+</div>
+</main>
+
+<div class="cart-icon" id="cartIcon" aria-label="Открыть корзину" role="button" tabindex="0"><i class="fas fa-shopping-cart"></i><span class="cart-count" id="cartCount">0</span></div>
+<div class="cart-modal" id="cartModal" role="dialog" aria-label="Корзина"><div class="cart-modal-content"><div class="cart-modal-header"><h2>🛒 МОЯ КОРЗИНА</h2><button class="close-cart" id="closeCartBtn" aria-label="Закрыть корзину">&times;</button></div><div id="cartItemsList"><div class="empty-cart">Корзина пуста</div></div><div id="cartTotal" style="display:none;text-align:right;font-weight:bold;margin-top:0.6rem;">Итого: 0 ₽</div><button id="openOrderBtn" class="checkout-btn" style="display:none;">ОФОРМИТЬ ЗАКАЗ</button></div></div>
+<div class="order-modal" id="orderModal" role="dialog" aria-label="Оформление заказа"><div class="order-modal-content"><div class="order-modal-header"><h2>📋 ОФОРМЛЕНИЕ ЗАКАЗА</h2><button class="close-order" id="closeOrderBtn" aria-label="Закрыть форму заказа">&times;</button></div><form id="orderForm" class="order-form"><input type="text" id="fullName" placeholder="Ваше имя" required aria-label="Ваше имя"><input type="tel" id="phone" placeholder="Телефон" required aria-label="Телефон"><input type="email" id="email" placeholder="Email" required aria-label="Email"><input type="text" id="address" placeholder="Адрес доставки" required aria-label="Адрес доставки"><textarea id="comment" rows="2" placeholder="Комментарий к заказу" aria-label="Комментарий"></textarea><div id="orderSummary" style="background:#0a0303;padding:0.4rem;border-radius:12px;font-size:0.75rem;"></div><button type="submit" class="submit-order-btn"><i class="fas fa-check"></i> ПОДТВЕРДИТЬ</button></form></div></div>
+
+<footer>
+    <p>Resident Evil Fan Shop | <a href="privacy.html" style="color:#5a3a3a;font-size:0.6rem;">Политика конфиденциальности</a></p>
+</footer>
+
+<script src="auth.js" defer></script>
+<script src="shop-script.js" defer></script>
+<!-- Мобильное меню -->
+<div class="mobile-menu-overlay" id="mobileOverlay"></div>
+<div class="mobile-menu" id="mobileMenu">
+    <button class="close-btn" id="closeMobileMenu">&times;</button>
+    <a href="index.html">🏠 Главная</a>
+    <a href="shop.html">🛒 Магазин</a>
+    <a href="chat.html">💬 Чат</a>
+    <a href="library.html">🧪 Вирусы</a>
+    <a href="locations.html">📍 Локации</a>
+    <a href="virus-creator.html">🧬 Конструктор</a>
+    <a href="zombie-shooter.html">🎯 Тир</a>
+    <a href="guide.html">🧭 Гайд</a>
+    <div class="mobile-auth-container" id="mobileAuthContainer">
+        <a href="login.html">👤 Войти</a>
+    </div>
+</div>
+<script>
+(function() {
+    var hamburgerBtn = document.getElementById('hamburgerBtn');
+    var mobileMenu = document.getElementById('mobileMenu');
+    var mobileOverlay = document.getElementById('mobileOverlay');
+    var closeBtn = document.getElementById('closeMobileMenu');
+    
+    function openMenu() {
+        mobileMenu.classList.add('active');
+        mobileOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeMenu() {
+        mobileMenu.classList.remove('active');
+        mobileOverlay.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', openMenu);
+    if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+    if (mobileOverlay) mobileOverlay.addEventListener('click', closeMenu);
+})();
+</script>
+</body>
+</html>

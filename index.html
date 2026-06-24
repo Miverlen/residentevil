@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Resident Evil — Архив ужаса | Вселенная RE, персонажи, игры, вирусы</title>
+    <meta name="description" content="Полный архив вселенной Resident Evil: персонажи (Крис, Леон, Ада), хронология игр от RE0 до RE Village, Т-вирус, G-вирус, механики выживания. Погрузитесь в мир survival horror от Capcom.">
+    <meta name="keywords" content="Resident Evil, Обитель зла, архив, персонажи RE, игры Resident Evil, Т-вирус, Амбрелла, survival horror, Capcom, зомби, Крис Редфилд, Леон Кеннеди, Ада Вонг">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .reviews-section {
+            margin: 2rem 0; background: rgba(0,0,0,0.4);
+            border: 1px solid #5a1a1a; border-radius: 20px; padding: 1.5rem;
+        }
+        .reviews-section h2 {
+            font-family: 'Special Elite', cursive; color: #cc3333;
+            font-size: 1.3rem; margin-bottom: 1rem;
+            border-left: 4px solid #ff0000; padding-left: 1rem;
+        }
+        .review-card {
+            background: rgba(0,0,0,0.3); border: 1px solid #3a0a0a;
+            border-radius: 12px; padding: 0.8rem; margin-bottom: 0.6rem; transition: 0.2s;
+        }
+        .review-card:hover { border-color: #5a1a1a; background: rgba(0,0,0,0.5); }
+        .review-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 0.3rem; flex-wrap: wrap; gap: 0.5rem;
+        }
+        .review-author {
+            display: flex; align-items: center; gap: 0.4rem;
+            color: #cc6666; font-size: 0.75rem; font-weight: 600;
+        }
+        .review-author img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 1px solid #8b0000; }
+        .review-date { color: #5a3a3a; font-size: 0.6rem; }
+        .review-text { color: #ccaa99; font-size: 0.75rem; line-height: 1.4; }
+        .review-rating { color: #ffaa33; font-size: 0.7rem; }
+        .review-form {
+            display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem;
+            padding: 1rem; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid #3a0a0a;
+        }
+        .review-form textarea {
+            width: 100%; background: #1a0505; border: 1px solid #5a1a1a;
+            border-radius: 10px; padding: 0.5rem; color: #e5d9c6;
+            font-size: 0.75rem; font-family: 'Inter', sans-serif; resize: vertical; min-height: 60px;
+        }
+        .review-form textarea:focus { outline: none; border-color: #ff0000; }
+        .review-form-row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+        .review-form select {
+            background: #1a0505; border: 1px solid #5a1a1a;
+            border-radius: 10px; padding: 0.4rem 0.6rem; color: #e5d9c6; font-size: 0.7rem;
+        }
+        .review-submit {
+            background: #8b0000; border: none; padding: 0.4rem 1rem;
+            border-radius: 20px; color: white; cursor: pointer; font-size: 0.7rem; transition: 0.2s;
+        }
+        .review-submit:hover { background: #cc0000; }
+        .review-login-hint { color: #5a3a3a; font-size: 0.65rem; text-align: center; }
+        .review-delete { background: none; border: none; color: #5a1a1a; cursor: pointer; font-size: 0.6rem; }
+        .review-delete:hover { color: #ff3333; }
+
+        /* Прототипы */
+        .prototype-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.2rem;
+            margin-top: 1.5rem;
+        }
+        .prototype-card {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid #5a1a1a;
+            border-radius: 16px;
+            padding: 0.8rem;
+            text-align: center;
+            transition: 0.3s;
+        }
+        .prototype-card:hover {
+            border-color: #ff0000;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(139,0,0,0.3);
+        }
+        .prototype-card img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 0.5rem;
+            border: 2px solid #3a0a0a;
+            background: #1a0505;
+        }
+        .prototype-card h3 {
+            font-family: 'Special Elite', cursive;
+            color: #cc6666;
+            font-size: 0.85rem;
+            margin-bottom: 0.2rem;
+        }
+        .prototype-card .model-name {
+            color: #ffaa33;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        .prototype-card .character-name {
+            color: #8b5a3a;
+            font-size: 0.65rem;
+            margin-top: 0.2rem;
+        }
+
+        /* Интересные факты */
+        .facts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        .fact-card {
+            background: linear-gradient(135deg, #1a0505, #0a0202);
+            border: 1px solid #5a1a1a;
+            border-radius: 16px;
+            padding: 1rem;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .fact-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: #ff0000;
+        }
+        .fact-card:hover {
+            border-color: #ff0000;
+            box-shadow: 0 0 15px rgba(139,0,0,0.4);
+        }
+        .fact-card .fact-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .fact-card h3 {
+            font-family: 'Special Elite', cursive;
+            color: #cc3333;
+            font-size: 0.85rem;
+            margin-bottom: 0.4rem;
+        }
+        .fact-card p {
+            color: #ccaa99;
+            font-size: 0.7rem;
+            line-height: 1.5;
+        }
+        .fact-card .fact-source {
+            color: #5a3a3a;
+            font-size: 0.55rem;
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+        @media (max-width: 480px) {
+            .reviews-section { padding: 1rem; }
+            .review-card { padding: 0.6rem; }
+            .prototype-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+            .facts-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container header-flex">
+        <div class="logo">
+            <span class="logo-text">UMBRELLA ARCHIVES</span>
+            <p>Resident Evil · Horror Never Dies</p>
+        </div>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Меню">☰</button>
+        <nav class="header-buttons" aria-label="Главное меню">
+            <button class="shop-link-btn" id="searchToggle" title="Поиск по сайту" aria-label="Открыть поиск"><i class="fas fa-search"></i></button>
+            <a href="index.html" class="shop-link-btn" aria-current="page"><i class="fas fa-home"></i> Главная</a>
+            <a href="shop.html" class="shop-link-btn"><i class="fas fa-store"></i> Магазин</a>
+            <a href="chat.html" class="shop-link-btn"><i class="fas fa-comments"></i> Чат</a>
+            <span style="position:relative;display:inline-block;">
+                <button class="shop-link-btn" id="moreBtn" aria-label="Дополнительные разделы"><i class="fas fa-ellipsis-h"></i> Ещё</button>
+                <div id="moreDropdown" style="display:none;position:absolute;top:100%;right:0;margin-top:4px;background:#0a0202;border:1px solid #8b0000;border-radius:12px;padding:0.4rem;z-index:200;min-width:160px;box-shadow:0 5px 20px rgba(0,0,0,0.8);">
+                    <a href="library.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-flask"></i> Вирусы</a>
+                    <a href="locations.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-map"></i> Локации</a>
+                    <a href="virus-creator.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-dna"></i> Конструктор</a>
+                    <a href="zombie-shooter.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-gun"></i> Тир</a>
+                    <a href="guide.html" class="shop-link-btn" style="display:block;margin:3px 0;text-align:left;border:none;background:#1a0505;"><i class="fas fa-compass"></i> Гайд</a>
+                </div>
+            </span>
+            <span id="authContainer"></span>
+        </nav>
+    </div>
+    <div class="container" id="searchBar" style="display:none;padding-top:0.5rem;" role="search">
+        <div style="display:flex;gap:0.5rem;align-items:center;">
+            <input type="text" id="searchInput" placeholder="Поиск по сайту..." aria-label="Поисковый запрос" style="flex:1;background:#1a0505;border:1px solid #8b0000;border-radius:20px;padding:0.5rem 1rem;color:#e5d9c6;font-size:0.8rem;">
+            <button class="shop-link-btn" id="searchClose" aria-label="Закрыть поиск" style="padding:0.4rem 0.8rem;"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="searchResults" style="margin-top:0.5rem;display:none;background:rgba(0,0,0,0.8);border:1px solid #5a1a1a;border-radius:12px;padding:0.5rem;max-height:300px;overflow-y:auto;"></div>
+    </div>
+</header>
+
+<main>
+<div class="container">
+    <section class="re-intro" aria-labelledby="intro-heading">
+        <div class="intro-content">
+            <span class="intro-tag"><i class="fas fa-biohazard"></i> BIOHAZARD</span>
+            <h1 id="intro-heading" class="intro-title">Добро пожаловать в мир, где страх обретает форму</h1>
+            <div class="intro-text">
+                <p>Resident Evil — легендарная франшиза в жанре survival horror, созданная <strong>Capcom</strong> в 1996 году.</p>
+                <p>Тайная фармацевтическая компания <strong class="umbrella-text">Umbrella Corporation</strong> создаёт смертоносное биооружие.</p>
+                <div class="intro-quote"><i class="fas fa-quote-left"></i> Суть Resident Evil не в монстрах. Она в том, как человеческая жадность может уничтожить всё вокруг.<i class="fas fa-quote-right"></i></div>
+            </div>
+            <div class="intro-stats">
+                <div class="stat"><span class="stat-number">30+</span><span class="stat-label"> лет ужаса</span></div>
+                <div class="stat"><span class="stat-number">10+</span><span class="stat-label"> основных игр</span></div>
+                <div class="stat"><span class="stat-number">180+ млн</span><span class="stat-label"> копий продано</span></div>
+            </div>
+        </div>
+        <div class="intro-warning"><i class="fas fa-skull"></i> ВНИМАНИЕ: Содержит спойлеры</div>
+    </section>
+
+    <nav class="nav-tabs" aria-label="Разделы архива">
+        <button class="tab-btn active" data-tab="characters"><i class="fas fa-user-astronaut"></i> Персонажи</button>
+        <button class="tab-btn" data-tab="games"><i class="fas fa-gamepad"></i> Игры</button>
+        <button class="tab-btn" data-tab="prototypes"><i class="fas fa-user-circle"></i> Прототипы</button>
+        <button class="tab-btn" data-tab="facts"><i class="fas fa-lightbulb"></i> Факты</button>
+        <button class="tab-btn" data-tab="guide"><i class="fas fa-compass"></i> Гайд</button>
+        <button class="tab-btn" data-tab="mechanics"><i class="fas fa-cogs"></i> Механика RE</button>
+        <button class="tab-btn" data-tab="reviews"><i class="fas fa-comment-dots"></i> Отзывы</button>
+    </nav>
+
+    <article id="characters" class="tab-content active" aria-labelledby="characters-heading">
+        <h2 id="characters-heading"><i class="fas fa-skull"></i> Выжившие и монстры души</h2>
+        <div class="char-grid">
+            <article class="char-card">
+                <h3>Ребекка Чемберс</h3>
+                <img src="images/rebecca.jpg" alt="Ребекка Чемберс — член отряда S.T.A.R.S., специалист по медицине" class="char-image" loading="lazy" width="400" height="400">
+                <p>Ребекка Чемберс — игровой персонаж сериала Resident Evil, созданного компанией Capcom. Ребекка впервые появилась в 1996 году, в качестве вспомогательного героя, в оригинальной Resident Evil. Здесь она выступает в роли члена «S.T.A.R.S.», американского полицейского специального отряда, оказавшегося в ловушке в таинственном особняке. Она является протагонистом в двух играх. В приквеле оригинальной игры, Resident Evil Zero, где вынуждена пойти на сотрудничество с беглым заключённым Билли Коэном. А также появляется в Resident Evil: The Umbrella Chronicles. Кроме того, она — один из героев книжной серии Resident Evil.</p>
+            </article>
+            <article class="char-card">
+                <h3>Крис Редфилд</h3>
+                <img src="images/chris.jpg" alt="Крис Редфилд — бывший член S.T.A.R.S., основатель BSAA" class="char-image" loading="lazy" width="400" height="400">
+                <p>Крис Ре́дфилд — игровой персонаж сериала Resident Evil, созданного компанией Capcom. Персонаж впервые появился в 1996 году, в качестве протагониста оригинальной Resident Evil, которого сыграл актёр Чарли Краславски, где он изображён в качестве члена команды Специальной тактической и спасательной службы (STARS) департамента полиции Раккун-Сити вместе со своим партнёром Джилл Валентайн.</p>
+            </article>
+            <article class="char-card">
+                <h3>Леон Кеннеди</h3>
+                <img src="images/leon.jpg" alt="Леон Скотт Кеннеди — правительственный агент, главный герой RE2 и RE4" class="char-image" loading="lazy" width="400" height="400">
+                <p>Леон Скотт Кеннеди — вымышленный игровой персонаж серии игр Resident Evil, созданной компанией Capcom. Является протагонистом второй, четвёртой, шестой и девятой частей.</p>
+            </article>
+            <article class="char-card">
+                <h3>Клэр Редфилд</h3>
+                <img src="images/claire.jpg" alt="Клэр Редфилд — сестра Криса, активистка по борьбе с биотерроризмом" class="char-image" loading="lazy" width="400" height="400">
+                <p>Клэр Ре́дфилд — персонаж франшизы Resident Evil, созданной компанией Capcom. Клэр — младшая сестра Криса Редфилда, американского офицера полиции и одного из главных протагонистов серий игр и фильмов. Является одним из главных героев игр Resident Evil 2 (1998) и её ремейка (2019), Resident Evil Code: Veronica (2000), Resident Evil: The Darkside Chronicles (2009) и Resident Evil: Revelations 2 (2015), где она выступает в роли гражданского, пережившего вирусную вспышку.</p>
+            </article>
+            <article class="char-card">
+                <h3>Ада Вонг</h3>
+                <img src="images/ada.jpg" alt="Ада Вонг — таинственная шпионка, антигероиня серии Resident Evil" class="char-image" loading="lazy" width="400" height="400">
+                <p>Ада Вонг — персонаж серии игр Resident Evil, созданной компанией Capcom. Таинственная и неоднозначная антигероиня, работающая на злодеев сериала, а также помогающая главному герою Леону С. Кеннеди. Впервые появилась во второй части серии, вышедшей в 1998 году. В качестве игрового персонажа она появляется в Resident Evil 4, играх Resident Evil: The Umbrella Chronicles, Resident Evil: Operation Raccoon City и Resident Evil 6, в ремейках Resident Evil 2 и Resident Evil 4, а также в анимационном фильме Обитель зла: Проклятие. Ада была хорошо принята и стала одним из самых популярных женских персонажей в серии. Из художественных фильмов серии Ада Вонг появляется в пятой части, её играет китайская актриса Ли Бинбин.</p>
+            </article>
+            <article class="char-card">
+                <h3>Шерри Биркин</h3>
+                <img src="images/sherry.jpg" alt="Шерри Биркин — дочь учёных Umbrella, выжившая после заражения G-вирусом" class="char-image" loading="lazy" width="400" height="400">
+                <p>Шерри Биркин — американский федеральный агент Отдела операций по безопасности (DSO), дочь Уильяма и Аннет Биркин, учёных, работавших в корпорации «Амбрелла». Будучи ребёнком, пережила вспышку Т-вируса в Раккун-Сити осенью 1998 года. В ходе инцидента была заражена G-вирусом, но выжила благодаря Клэр Редфилд, которая вовремя ввела ей вакцину. Вследствие этого у неё появилась способность к регенерации.</p>
+            </article>
+            <article class="char-card">
+                <h3>Джилл Валентайн</h3>
+                <img src="images/jill.jpg" alt="Джилл Валентайн — бывший член Delta Force, сооснователь BSAA" class="char-image" loading="lazy" width="400" height="400">
+                <p>Джилл Валентайн — вымышленный персонаж серии игр Resident Evil, созданной компанией Capcom. Впервые она появилась в Resident Evil (1996). Джилл Валентайн, бывший член Delta Force, изначально работает вместе со своим партнером Крисом Редфилдом, против фармацевтической корпорации Umbrella. Позже она становится одним из основателей Альянса ООН по оценке биотеррористической безопасности (BSAA).</p>
+            </article>
+            <article class="char-card">
+                <h3>Карлос Оливайра</h3>
+                <img src="images/carlos.jpg" alt="Карлос Оливейра — боец UBCS, специалист по тяжёлому оружию" class="char-image" loading="lazy" width="400" height="400">
+                <p>Карлос Оливейра — член UBCS, входивший в состав отделения «А» взвода «Дельта» в качестве бойца тыла и специалиста по тяжёлому оружию.</p>
+            </article>
+            <article class="char-card">
+                <h3>Шева Аломар</h3>
+                <img src="images/sheva.jpg" alt="Шева Аломар — оперативник BSAA, напарница Криса Редфилда в RE5" class="char-image" loading="lazy" width="400" height="400">
+                <p>Шива Аломар — игровой персонаж игрового сериала Resident Evil, созданного компанией Capcom. Впервые появилась в 2008 году в качестве оперативника военизированной группировки «BSAA» при ООН (англ. Bioterrorism Security Assessment Alliance) и нового напарника Криса Редфилда. Персонаж был очень хорошо оценен критиками.</p>
+            </article>
+            <article class="char-card">
+                <h3>Итан Уинтерс</h3>
+                <img src="images/ethan.jpg" alt="Итан Уинтерс — главный герой Resident Evil 7 и Village" class="char-image" loading="lazy" width="400" height="400">
+                <p>Итан Уинтерс — персонаж Resident Evil (Biohazard в Японии), серии видеоигр в жанре survival horror, созданной японской компанией Capcom. Итан был представлен как главный игровой персонаж в видеоигре Resident Evil 7: Biohazard 2017 года, где он изображен как обычный гражданский, разыскивающий свою пропавшую жену в разрушенном поместье в Луизиане. Он вернулся в сиквеле Resident Evil Village 2021 года, где ищет свою похищенную дочь в таинственной европейской деревне.</p>
+            </article>
+            <article class="char-card">
+                <h3>Розамунда Уинтерс</h3>
+                <img src="images/rosa.jpg" alt="Розамунда Уинтерс — дочь Итана и Мии, адаптер плесени" class="char-image" loading="lazy" width="400" height="400">
+                <p>Розмари «Роза» Уинтерс — сверхчеловек, «адаптер» плесени и дочь Итана и Мии Уинтерс.</p>
+            </article>
+            <article class="char-card">
+                <h3>Грейс Эшкрофт</h3>
+                <img src="images/grace.jpg" alt="Грейс Эшкрофт — технический аналитик ФБР, дочь Алиссы Эшкрофт" class="char-image" loading="lazy" width="400" height="400">
+                <p>Грейс Эшкрофт — персонаж Resident Evil (Biohazard в Японии), серии видеоигр в жанре survival horror, созданной японской компанией Capcom. Грейс впервые появилась в видеоигре Resident Evil Requiem 2026 года в качестве играбельного персонажа вместе с Леоном С. Кеннеди. Она изображена как технический аналитик Федерального бюро расследований и дочь журналистки-расследовательницы и выжившей в Раккун-Сити Алиссы Эшкрофт.</p>
+            </article>
+            <article class="char-card">
+                <h3>Эмили</h3>
+                <img src="images/emily.jpg" alt="Эмили — клон, созданный синдикатом Соединения, удочерена Грейс" class="char-image" loading="lazy" width="400" height="400">
+                <p>Эмили — клон, созданный преступным синдикатом «Соединения» в попытках заполучить «Элпис». В ходе проводимых экспериментов девочка лишилась зрения из-за катаракты. Впоследствии её нашла Грейс Эшкрофт в камере медицинского центра «Роудс-Хилл». Впоследствии Эмили была излечена от своего недуга благодаря Элпис и удочерена Грейс.</p>
+            </article>
+            <article class="char-card">
+                <h3>Ханк</h3>
+                <img src="images/hunk.jpg" alt="Ханк — загадочный агент службы безопасности корпорации Амбрелла" class="char-image" loading="lazy" width="400" height="400">
+                <p>Ханк — кодовое имя агента службы безопасности корпорации «Амбрелла».</p>
+            </article>
+        </div>
+    </article>
+
+    <article id="games" class="tab-content" aria-labelledby="games-heading">
+        <h2 id="games-heading"><i class="fas fa-tape"></i> Хронология кошмара</h2>
+        <div class="games-grid">
+            <article class="game-card">
+                <h3>Resident Evil 0</h3>
+                <img src="images/re0.jpg" alt="Обложка Resident Evil Zero — приквел оригинальной игры" class="game-image" loading="lazy" width="400" height="400">
+                <p>Resident Evil Zero — видеоигра жанра survival horror, разработанная и изданная компанией Capcom. Пятая оригинальная игра основной серии Resident Evil. Сюжетно является приквелом (предысторией) первой игры 1996 года и её ремейка 2002 года. Впервые Resident Evil Zero была выпущена в ноябре 2002 года для приставки Nintendo GameCube. В 2008, 2009 и 2010 годах игра была портирована на Nintendo Wii. В январе 2016 года игра вышла для Microsoft Windows, PlayStation 3, PlayStation 4, Xbox 360 и Xbox One в виде HD-издания под названием Resident Evil Zero HD Remaster, а в мае 2019 года — для Nintendo Switch.</p>
+            </article>
+            <article class="game-card">
+                <h3>Resident Evil 1</h3>
+                <img src="images/re1.jpg" alt="Обложка Resident Evil 1 — первая игра серии, особняк Арклей" class="game-image" loading="lazy" width="400" height="400">
+                <p>Resident Evil — видеоигра в жанре survival horror, разработанная и выпущенная японской компанией Capcom для PlayStation в 1996 году. Позже игра также была выпущена для Windows и Sega Saturn. Это первая игра в серии Resident Evil. Герои игры, американские полицейские Крис Редфилд и Джилл Валентайн оказываются в мрачном особняке, кишащем зомби и другими чудовищами, и должны спастись оттуда.</p>
+            </article>
+            <article class="game-card">
+                <h3>Resident Evil 2</h3>
+                <img src="images/re2.jpg" alt="Обложка Resident Evil 2 Remake — Леон и Клэр в Раккун-Сити" class="game-image" loading="lazy" width="400" height="400">
+                <p>Resident Evil 2 — компьютерная игра в жанре survival horror, разработанная Capcom R&D Division 1 и изданная Capcom 25 января 2019 года для PlayStation 4, Xbox One и Windows. Ремейк одноимённой игры 1998 года. В 2022 году были выпущены версии для Nintendo Switch, PlayStation 5 и Xbox Series X/S. Выход версий для iOS, iPadOS и macOS состоялся 10 декабря 2024 года. Сюжетная кампания игры рассказывает о полицейском-новичке Леоне Кеннеди и студентке Клэр Редфилд, которые пытаются выбраться из города Раккун-сити, поражённого зомби-вирусом.</p>
+            </article>
+            <article class="game-card">
+                <h3>Resident Evil 3: Nemesis</h3>
+                <img src="images/re3.jpg" alt="Обложка Resident Evil 3 — Джилл Валентайн и Немезис" class="game-image" loading="lazy" width="400" height="400">
+                <p>Resident Evil 3: Nemesis — видеоигра жанра survival horror, являющаяся продолжением Resident Evil 2 (1998), разработанная и изданная компанией Capcom. Первоначально вышла для игровой приставки PlayStation, а затем была портирована для платформ Dreamcast, Microsoft Windows и Nintendo GameCube. Кроме того, игра доступна для скачивания на канале PlayStation Network для использования на платформах PlayStation 3, PlayStation Portable и PS Vita. Генеральным продюсером, возглавившим разработку, выступил Норитака Фунамидзу, который до этого возглавлял разработку Resident Evil 2 и впоследствии выступил в данной роли для продолжения — Resident Evil Code: Veronica (2000).</p>
+            </article>
+            <article class="game-card">
+                <h3>Resident Evil 4</h3>
+                <img src="images/re4.jpg" alt="Обложка Resident Evil 4 — Леон Кеннеди в испанской деревне" class="game-image" loading="lazy" width="400" height="400">
+                <p>Resident Evil 4 — компьютерная игра в жанрах survival horror и шутера от третьего лица. Шестая оригинальная игра основной серии Resident Evil. Сюжетно является продолжением истории персонажей Леона Скотта Кеннеди и Ады Вонг из Resident Evil 2 (1998), а также Альберта Вескера, антагониста Resident Evil (1996) и её ремейка (2002), Resident Evil Code: Veronica (2000) и Resident Evil Zero (2002). В 2004 году, спустя шесть лет после событий Resident Evil 2 и Resident Evil Code: Veronica, Леон является правительственным агентом и отправляется на задание в испанскую сельскую деревушку, где ему предстоит спасти Эшли Грэм, дочь президента США, похищенную таинственным культом, а также вновь встретиться с Адой Вонг, работающей на Альберта Вескера. Появление Вескера происходит в дополнительных сценариях Separate Ways и Assignment Ada, посвящённых игре за Аду Вонг. В режиме The Mercenaries также предоставляется возможность игры за Вескера и других персонажей.</p>
+            </article>
+            <article class="game-card">
+                <h3>Resident Evil 5</h3>
+                <img src="images/re5.jpg" alt="Обложка Resident Evil 5 — Крис Редфилд и Шева Аломар в Африке" class="game-image" loading="lazy" width="400" height="400">
+                <p>Resident Evil 5 — компьютерная игра в жанре шутера от третьего лица, разработанная и изданная компанией Capcom. Resident Evil 5 является игрой в основной серии Resident Evil, вышедшей в Японии на Xbox 360 и PlayStation 3 — 5 марта 2009 года, в США и Европе 13 марта. Версия для персональных компьютеров (Games for Windows) была выпущена 15 сентября в США, 17 сентября в Японии и 18 сентября в Европе. Право на издание игры в России принадлежит компании 1C, версии для Xbox 360, PlayStation 3 были выпущены на английском языке, версия на Windows содержит русскую и английскую локализации. Представлены и консольные эксклюзивы: Resident Evil 5: Gold Edition для PlayStation 3, Xbox 360 и PC и Resident Evil 5: Move Edition с поддержкой контроллера PS Move только для PlayStation 3. Gold Edition включает загружаемый контент «Lost In Nightmares» и «Desperate Escape», а также включает ранее выпущенный контент «Versus Mode», четыре новых костюма и дополнительный режим «Наёмников» — «Воссоединение наёмников».</p>
+            </article>
+            <article class="game-card">
+                <h3>Resident Evil 6</h3>
+                <img src="images/re6.jpg" alt="Обложка Resident Evil 6 — Леон, Крис, Джейк и Ада" class="game-image" loading="lazy" width="400" height="400">
+                <p>Resident Evil 6 — компьютерная игра, разработанная и изданная Capcom для Xbox 360, PlayStation 3 и Windows. Игра основной серии Resident Evil. Версии игры для консолей вышли 2 октября 2012 года. Версия для Windows появилась 22 марта 2013 года. В 2016 году вышло переиздание игры для консолей PlayStation 4 и Xbox One. Версии игры для консолей вышли 29 марта 2016 года. На E3 2019 было анонсировано переиздание для Nintendo Switch.</p>
+            </article>
+            <article class="game-card">
+                <h3>Resident Evil 7: Biohazard</h3>
+                <img src="images/re7.jpg" alt="Обложка Resident Evil 7 — Итан Уинтерс и дом Бейкеров" class="game-image" loading="lazy" width="400" height="400">
+                <p>Resident Evil 7: Biohazard — компьютерная игра в жанре survival horror, являющаяся девятой в основной серии Resident Evil. Разработана и выпущена компанией Capcom в 2017 году для PlayStation 4, Xbox One и Microsoft Windows. Версия игры для PlayStation 4 также поддерживает режим виртуальной реальности через шлем PlayStation VR. В июне 2022 года были выпущены версии для PlayStation 5 и Xbox Series X/S. Выпущена в честь 20-летия серии игр Resident Evil. 2 июля 2024 года были выпущены версии для iPhone, iPad и Mac.</p>
+            </article>
+            <article class="game-card">
+                <h3>Resident Evil 8: Village</h3>
+                <img src="images/re8.jpg" alt="Обложка Resident Evil Village — Итан Уинтерс и замок Димитреску" class="game-image" loading="lazy" width="400" height="400">
+                <p>Resident Evil Village — компьютерная игра в жанрах survival horror и шутера от первого и третьего лица. Десятая оригинальная игра основной серии Resident Evil и продолжение Resident Evil 7: Biohazard. В качестве разработчика и издателя игры выступает компания Capcom. Игра была анонсирована 11 июня 2020 года в рамках презентации PlayStation 5, её выход состоялся 7 мая 2021 года для платформ Windows, PlayStation 4, PlayStation 5, Xbox One и Xbox Series X/S. 28 октября 2022 года игра стала доступна на macOS и в виде облачной игры для Nintendo Switch. Главным героем игры вновь выступает Итан Уинтерс, протагонист Resident Evil 7: Biohazard, который в результате неназванных событий оказывается в загадочной заснеженной деревне — месте действия игры.</p>
+            </article>
+        </div>
+    </article>
+
+    <!-- НОВАЯ ВКЛАДКА: ПРОТОТИПЫ -->
+    <article id="prototypes" class="tab-content" aria-labelledby="prototypes-heading">
+        <h2 id="prototypes-heading"><i class="fas fa-user-circle"></i> Прототипы внешности — люди, подарившие лица героям</h2>
+        <p style="color:#ccaa77;font-size:0.8rem;margin-bottom:1rem;text-align:center;">В современных играх серии Resident Evil внешность персонажей создаётся с помощью технологии фотограмметрии — сканирования реальных лиц. Вот люди, которые стали прообразами любимых героев.</p>
+        <div class="prototype-grid">
+            <article class="prototype-card">
+                <img src="images/leon-model.jpg" alt="Эдуард Бадалута — модель внешности Леона Кеннеди" loading="lazy" width="400" height="400">
+                <h3>Леон Кеннеди</h3>
+                <p class="model-name">Эдуард Бадалута - это профессиональная румынская топ-модель, получивший мировую известность как официальная модель лица Леона Скотта Кеннеди в современных видеоиграх серии Resident Evil компании. С его внешности методом 3D-сканирования лица была создана модель главного героя для следующих проектов:Resident Evil 2 Remake (2019)Resident Evil 4 Remake (2023)Resident Evil RequiemПри этом Эдуард подарил персонажу исключительно свою внешность. Озвучиванием и захватом движений (motion capture) Леона занимались другие профессиональные актеры (например, Ник Апостолидес), так как у Бадалуты присутствует заметный румынский акцент.</p>
+                <p class="character-name">RE2 Remake / RE4 Remake</p>
+            </article>
+            <article class="prototype-card">
+                <img src="images/claire-model.jpg" alt="Джордан Макьюэн — модель внешности Клэр Редфилд" loading="lazy" width="400" height="400">
+                <h3>Клэр Редфилд</h3>
+                <p class="model-name">Джордан Макьюэн - это профессиональная канадская модель, получившая мировую известность как официальная модель лица Клэр Редфилд в культовой видеоигре Resident Evil 2 Remake (2019) от компании Capcom. Capcom использовала технологию 3D-сканирования лица (фотограмметрию) Джордан для создания современной версии Клэр:Только внешность: Джордан подарила героине исключительно свое лицо.Голос и движения: Озвучиванием и захватом движений (motion capture) занималась канадская актриса Стефани Паниселло.</p>
+                <p class="character-name">RE2 Remake</p>
+            </article>
+            <article class="prototype-card">
+                <img src="images/jill-model.jpg" alt="Саша Зотова — модель внешности Джилл Валентайн" loading="lazy" width="400" height="400">
+                <h3>Джилл Валентайн</h3>
+                <p class="model-name">Саша Зотова - российская профессиональная топ-модель и стример, получившая огромную мировую известность как официальная модель лица Джилл Валентайн в видеоигре Resident Evil 3 Remake (2020). В конце 2019 года Capcom официально объявила, что именно с Саши Зотовой при помощи технологии 3D-сканирования (фотограмметрии) был создан совершенно новый, современный образ одной из главных героинь франшизы — Джилл Валентайн.Внешность: Саша подарила героине исключительно свои черты лица. В дальнейшем этот образ использовался не только в ремейке третьей части, но и в мультиплеерной Resident Evil: Resistance, а также в анимационном фильме Resident Evil: Death Island.Голос и анимация: Озвучиванием персонажа и захватом движений тела (motion capture) занималась американская актриса Николь Томпкинс.После релиза игры Саша глубоко погрузилась в гейминг и культуру Resident Evil. Она стала активным стримером, начала проходить игры серии на своих трансляциях и записывать интервью с другими актерами и моделями франшизы (например, с Еленой Маньковской — лицом Леди Димитреску).</p>
+                <p class="character-name">RE3 Remake</p>
+            </article>
+            <article class="prototype-card">
+                <img src="images/ada-model.jpg" alt="Модель внешности Ады Вонг" loading="lazy" width="400" height="400">
+                <h3>Ада Вонг</h3>
+                <p class="model-name">Адриана d'Xim - международная профессиональная топ-модель японско-бразильского происхождения, получившая мировую известность как официальная модель лица Ады Вонг в современных ремейках культовой франшизы Capcom. Адриана подарила свою утонченную внешность одной из самых загадочных и популярных шпионок в игровой индустрии:Проекты: Её лицо было полностью отсканировано методом фотограмметрии для Resident Evil 2 Remake (2019) и Resident Evil 4 Remake (2023).Только лицо: Как и у других моделей из каста, Адриана отвечала строго за визуальный образ. Озвучкой и захватом движений (motion capture) занимались профессиональные актрисы: Джолин Андерсен в RE2 и Лили Гао в RE4.Происхождение псевдонима: Фанаты долгое время пытались установить её личность, так как в титрах Capcom традиционно указывает моделей только по именам. Ключом к разгадке стало название токийского модельного агентства d'Xim, в котором она тогда числилась, из-за чего в фанатском сообществе за ней закрепилось имя Adriana d'Xim.</p>
+                <p class="character-name">RE2 Remake / RE4 Remake</p>
+            </article>
+            <article class="prototype-card">
+                <img src="images/ethan-model.jpg" alt="Яя Чамки — модель внешности Итана Уинтерса" loading="lazy" width="400" height="400">
+                <h3>Итан Уинтерс</h3>
+                <p class="model-name">Яя Чамки - профессиональная модель тунисского происхождения, получивший широкую известность в игровой индустрии как официальная модель лица Итана Уинтерса, главного героя игр Resident Evil 7: Biohazard (2017) и Resident Evil Village (2021). Яя Чамки подарил Итану Уинтерсу свою внешность с помощью технологии фотограмметрии, однако его участие в серии уникально по следующим причинам:Скрытое лицо: Capcom намеренно скрывала лицо Итана во время игрового процесса обеих частей и в маркетинговых материалах, чтобы игроку было проще ассоциировать себя с персонажем от первого лица. Полноценно рассмотреть лицо, смоделированное с Чамки, фанаты смогли только благодаря сторонним модификациям камеры, свободному режиму просмотра и официальному режиму от третьего лица в дополнении к RE Village.Голос и актерская игра: За озвучивание и захват движений Итана отвечал американский актер Тодд Соли. Чамки занимался исключительно сканированием внешности.</p>
+                <p class="character-name">RE Village</p>
+            </article>
+        </div>
+        <p style="color:#5a3a3a;font-size:0.6rem;text-align:center;margin-top:1rem;">* Фотографии моделей будут добавлены в папку images/prototypes/</p>
+    </article>
+
+    <!-- НОВАЯ ВКЛАДКА: ИНТЕРЕСНЫЕ ФАКТЫ -->
+    <article id="facts" class="tab-content" aria-labelledby="facts-heading">
+        <h2 id="facts-heading"><i class="fas fa-lightbulb"></i> Интересные факты о Resident Evil</h2>
+        <p style="color:#ccaa77;font-size:0.8rem;margin-bottom:1rem;text-align:center;">Малоизвестные подробности, пасхалки и истории создания культовой франшизы.</p>
+        <div class="facts-grid">
+            <article class="fact-card">
+                <div class="fact-icon">🎬</div>
+                <h3>Имя Леона — отсылка к фильму</h3>
+                <p>Леон Кеннеди был назван в честь героя фильма «Леон» (1994) с Жаном Рено. Создатель игры Синдзи Миками думал, что все и так это знают — а фанаты спорили об этом годами, пока он не подтвердил лично.</p>
+                <p class="fact-source">Источник: интервью Синдзи Миками</p>
+            </article>
+            <article class="fact-card">
+                <div class="fact-icon">🇯🇵</div>
+                <h3>Два названия одной игры</h3>
+                <p>В Японии серия называется Biohazard. Но когда игру решили выпускать на Западе, выяснилось, что торговая марка Biohazard уже занята группой и игрой для DOS. Пришлось придумывать новое имя — Resident Evil.</p>
+                <p class="fact-source">Источник: Capcom, 1996</p>
+            </article>
+            <article class="fact-card">
+                <div class="fact-icon">🧟</div>
+                <h3>Зомби изначально были призраками</h3>
+                <p>Самый первый прототип Resident Evil (тогда ещё Biohazard) был про призраков в доме с привидениями. От этой идеи отказались, заменив сверхъестественное на научное объяснение — вирусы и мутации.</p>
+                <p class="fact-source">Источник: документальный фильм о создании RE</p>
+            </article>
+            <article class="fact-card">
+                <div class="fact-icon">🎭</div>
+                <h3>Реальные актёры в первой игре</h3>
+                <p>В оригинальной Resident Evil 1996 года вместо 3D-моделей использовались живые актёры, отснятые на видео. Сцены открывания дверей, смерть персонажей — всё это играли реальные люди в костюмах.</p>
+                <p class="fact-source">Источник: закулисные материалы Capcom</p>
+            </article>
+            <article class="fact-card">
+                <div class="fact-icon">🌿</div>
+                <h3>Лечебные травы существуют</h3>
+                <p>Знаменитые зелёные, красные и синие травы из Resident Evil основаны на реальных растениях. Зелёная трава — мята, красная — эхинацея, синяя — лаванда. По крайней мере, так утверждают художники Capcom.</p>
+                <p class="fact-source">Источник: The Art of Resident Evil</p>
+            </article>
+            <article class="fact-card">
+                <div class="fact-icon">🔞</div>
+                <h3>Игру пытались запретить</h3>
+                <p>В Германии Resident Evil 4 пытались запретить за «чрезмерную жестокость», а в Австралии RE5 временно изъяли из продажи из-за сцен насилия. В Китае серия долгое время была под полным запретом.</p>
+                <p class="fact-source">Источник: новостные архивы, 2005–2009</p>
+            </article>
+            <article class="fact-card">
+                <div class="fact-icon">🎅</div>
+                <h3>Пасхалка с Дедом Морозом</h3>
+                <p>В Resident Evil 4 есть сцена, где Леон сидит на троне. Если в этот момент нажать определённые кнопки, на голову персонажа падает шапка Санта-Клауса. Разработчики спрятали эту пасхалку специально к рождественскому релизу.</p>
+                <p class="fact-source">Источник: обнаружено игроками, 2005</p>
+            </article>
+            <article class="fact-card">
+                <div class="fact-icon">🍳</div>
+                <h3>Сковородка против зомби</h3>
+                <p>В Resident Evil Village Итан может найти и использовать сковороду как оружие. Это отсылка к мемам про «сковородку — лучшее оружие». Разработчики подтвердили, что добавили её ради шутки.</p>
+                <p class="fact-source">Источник: официальный Twitter Capcom</p>
+            </article>
+        </div>
+    </article>
+
+    <!-- НОВАЯ ВКЛАДКА: ГАЙД ПО СЕРИИ -->
+    <article id="guide" class="tab-content" aria-labelledby="guide-heading">
+        <h2 id="guide-heading"><i class="fas fa-compass"></i> Гайд по серии — с чего начать и как выбрать</h2>
+        <p style="color:#ccaa77;font-size:0.8rem;margin-bottom:1.5rem;text-align:center;">Если вы только знакомитесь с Resident Evil или выбираете, какую часть пройти следующей — этот гайд поможет сориентироваться.</p>
+        
+        <div class="facts-grid">
+            <article class="fact-card">
+                <div class="fact-icon">🎯</div>
+                <h3>С чего начать знакомство</h3>
+                <p>Чтобы понять «классический» Resident Evil, лучше всего начать с первых трёх частей: <strong>RE1, RE2, RE3</strong>. Именно там заложены механики, которые могут вам понравиться: экономия патронов, настоящие головоломки, музыка и атмосфера. Это ориентир, с чего стоит начинать и на что равняться в ожиданиях.</p>
+            </article>
+            <article class="fact-card">
+                <div class="fact-icon">👁️</div>
+                <h3>От первого лица</h3>
+                <p><strong>RE7, RE8 Village</strong> — больше погружения и хоррора. Вы видите мир глазами персонажа, что усиливает чувство беспомощности и страха. Идеально для тех, кто хочет максимального напряжения.</p>
+            </article>
+            <article class="fact-card">
+                <div class="fact-icon">🎥</div>
+                <h3>От третьего лица</h3>
+                <p><strong>RE2, RE3, RE4 Remake</strong> — лучше видно персонажа и окружение. Камера за плечом позволяет контролировать пространство и оценивать дистанцию до врагов. Подходит тем, кому важен обзор в бою.</p>
+            </article>
+            <article class="fact-card">
+                <div class="fact-icon">⚖️</div>
+                <h3>На что обращать внимание</h3>
+                <p>При выборе части стоит смотреть не на общую атмосферу, а на <strong>баланс уровней и сложность</strong>: сбалансированы ли локации, не завышена ли сложность искусственно, есть ли отсылки к старым частям (например, в Requiem это особенно важно).</p>
+            </article>
+            <article class="fact-card">
+                <div class="fact-icon">⏳</div>
+                <h3>Если игра построена на преследовании</h3>
+                <p>Если часть (как Requiem) построена на преследовании и контроле темпа, а не на классических головоломках, это меняет подход к прохождению: <strong>важно не торопиться, следить за окружением и не ожидать привычного ритма RE7/RE8.</strong></p>
+            </article>
+            <article class="fact-card">
+                <div class="fact-icon">🔗</div>
+                <h3>Отсылки к старым частям</h3>
+                <p>Для фанатов, ценящих связь между играми, важно отслеживать пасхалки и отсылки: знакомые локации, упоминания прошлых событий, возвращение персонажей. В Requiem, например, это может быть ключевым критерием при разборе.</p>
+            </article>
+        </div>
+        
+        <div class="mechanic-note" style="margin-top: 1.5rem;">
+            <i class="fas fa-lightbulb"></i>
+            <span>Совет: Не ждите кардинальных изменений в серии — выбирайте то, что комфортнее лично вам по стилю камеры и темпу игры.</span>
+        </div>
+    </article>
+
+    <article id="mechanics" class="tab-content" aria-labelledby="mechanics-heading">
+        <div class="mechanic-block">
+            <h2 id="mechanics-heading"><i class="fas fa-dice-d6"></i> Выживание — это искусство</h2>
+            <div class="mechanic-card"><div class="mechanic-icon"><i class="fas fa-box"></i></div><div class="mechanic-text"><h3>📦 Управление ресурсами</h3><p>Каждый патрон на счету. Каждая трава — на вес золота.</p></div></div>
+            <div class="mechanic-card"><div class="mechanic-icon"><i class="fas fa-skull"></i></div><div class="mechanic-text"><h3>🧟 Ужас неизвестности</h3><p>Вы никогда не знаете, что за следующим углом.</p></div></div>
+            <div class="mechanic-card"><div class="mechanic-icon"><i class="fas fa-puzzle-piece"></i></div><div class="mechanic-text"><h3>🔐 Головоломки</h3><p>Статуи, кодовые замки, ловушки.</p></div></div>
+            <div class="mechanic-note"><i class="fas fa-microphone-alt"></i><span>Совет: всегда осматривайте комнаты дважды.</span></div>
+        </div>
+    </article>
+
+    <article id="reviews" class="tab-content" aria-labelledby="reviews-heading">
+        <div class="reviews-section">
+            <h2 id="reviews-heading"><i class="fas fa-comment-dots"></i> Отзывы об игре и персонажах</h2>
+            <div id="gameReviewsList"></div>
+            <p class="review-login-hint" id="reviewLoginHint" style="display:none;"><i class="fas fa-lock"></i> <a href="login.html" style="color:#cc6666;">Войдите</a>, чтобы оставить отзыв</p>
+            <div class="review-form" id="gameReviewForm" style="display:none;">
+                <textarea id="gameReviewText" placeholder="Поделитесь впечатлениями об игре, персонажах или сюжете..." maxlength="500" aria-label="Текст отзыва"></textarea>
+                <div class="review-form-row">
+                    <select id="gameReviewRating" aria-label="Оценка">
+                        <option value="5">⭐⭐⭐⭐⭐ — Шедевр</option>
+                        <option value="4">⭐⭐⭐⭐ — Отлично</option>
+                        <option value="3">⭐⭐⭐ — Хорошо</option>
+                        <option value="2">⭐⭐ — Средне</option>
+                        <option value="1">⭐ — Плохо</option>
+                    </select>
+                    <button class="review-submit" id="submitGameReviewBtn"><i class="fas fa-paper-plane"></i> Отправить</button>
+                </div>
+            </div>
+        </div>
+    </article>
+</div>
+</main>
+
+<footer>
+    <p>Resident Evil Fan Archive | <a href="privacy.html" style="color:#5a3a3a;font-size:0.6rem;">Политика конфиденциальности</a></p>
+</footer>
+
+<script src="auth.js" defer></script>
+<script src="script.js" defer></script>
+<script src="blood-drops.js" defer></script>
+<!-- Мобильное меню -->
+<div class="mobile-menu-overlay" id="mobileOverlay"></div>
+<div class="mobile-menu" id="mobileMenu">
+    <button class="close-btn" id="closeMobileMenu">&times;</button>
+    <a href="index.html">🏠 Главная</a>
+    <a href="shop.html">🛒 Магазин</a>
+    <a href="chat.html">💬 Чат</a>
+    <a href="library.html">🧪 Вирусы</a>
+    <a href="locations.html">📍 Локации</a>
+    <a href="virus-creator.html">🧬 Конструктор</a>
+    <a href="zombie-shooter.html">🎯 Тир</a>
+    <a href="guide.html">🧭 Гайд</a>
+    <div class="mobile-auth-container" id="mobileAuthContainer">
+        <a href="login.html">👤 Войти</a>
+    </div>
+</div>
+<script>
+(function() {
+    var hamburgerBtn = document.getElementById('hamburgerBtn');
+    var mobileMenu = document.getElementById('mobileMenu');
+    var mobileOverlay = document.getElementById('mobileOverlay');
+    var closeBtn = document.getElementById('closeMobileMenu');
+    
+    function openMenu() {
+        mobileMenu.classList.add('active');
+        mobileOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeMenu() {
+        mobileMenu.classList.remove('active');
+        mobileOverlay.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', openMenu);
+    if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+    if (mobileOverlay) mobileOverlay.addEventListener('click', closeMenu);
+})();
+</script>
+</body>
+</html>
